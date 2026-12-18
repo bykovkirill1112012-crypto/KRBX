@@ -21,7 +21,7 @@ input,select,textarea{width:100%;background:#090b0e;border:1px solid #3a404a;bor
 nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;justify-content:space-around;background:rgba(8,10,13,.96);border-top:1px solid #282d35;padding:9px 5px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
 nav button{background:none;border:0;color:#7f8794;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 9px}nav button b{font-size:19px;font-weight:400}nav button.active{color:#fff}
 .page{display:none}.page.active{display:block}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:13px 0}.dots i{height:6px;border-radius:5px;background:#343a44}.dots i.on{background:#e4e6eb}
-.timer-card{position:relative;overflow:hidden;background:linear-gradient(135deg,#171b23,#0b0d12 72%);border:1px solid #444c59;border-radius:22px;padding:18px;margin:14px 0}.timer-card:after{content:"✦";position:absolute;right:17px;top:8px;font-size:54px;color:#ffffff12}.timer-label{font-size:10px;letter-spacing:2px;color:#aab3c1}.timer-value{font-size:clamp(30px,9vw,43px);font-weight:750;letter-spacing:1px;margin:7px 0}.timer-sub{font-size:13px;color:#c3c9d3}.lesson-row{display:flex;align-items:center;gap:12px;padding:13px 11px;margin:7px 0;border:1px solid #272e39;border-radius:15px;background:#101319}.lesson-row.current{border-color:#a8d7bd;background:#142019}.lesson-row.next{border-color:#aeb8cc;background:#171d29}.lesson-time{min-width:52px;font-weight:700;font-size:13px}.lesson-info{flex:1;min-width:0}.lesson-info strong{display:block;font-size:14px}.lesson-info small{color:var(--muted);font-size:11px}.lesson-tag{font-size:9px;letter-spacing:.5px;padding:5px 7px;border-radius:12px;background:#29313d;color:#dce2ed}.current .lesson-tag{background:#294637;color:#c8f0d7}.next .lesson-tag{background:#30394a;color:#e0e7f5}.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #242932}.item:last-child{border:0}.circle{width:31px;height:31px;border:1px solid #535a65;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#d9dce2;flex-shrink:0}.itemmain{flex:1}.itemmain strong{display:block;font-size:14px}.itemmain small{color:var(--muted);font-size:11px}.grade{font-size:19px;font-weight:700}
+.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #242932}.item:last-child{border:0}.circle{width:31px;height:31px;border:1px solid #535a65;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#d9dce2;flex-shrink:0}.itemmain{flex:1}.itemmain strong{display:block;font-size:14px}.itemmain small{color:var(--muted);font-size:11px}.grade{font-size:19px;font-weight:700}
 .empty{text-align:center;color:var(--muted);padding:30px 8px;font-size:13px}.hidden{display:none!important}.dayrow{display:flex;gap:7px;overflow:auto;margin:15px 0}.day{border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:#aab0ba;background:#090b0e;font-size:11px;white-space:nowrap}.day.sel{background:#e5e7eb;color:#090a0c}
 small.note{color:#858d99;font-size:10px}
 </style></head>
@@ -40,7 +40,6 @@ small.note{color:#858d99;font-size:10px}
 <div class="page active" id="home">
 <div class="pill" id="today">• Сегодня •</div>
 <h1 id="hello">Привет!</h1><p class="sub" id="classline">Твой учебный день под контролем</p>
-<div class="timer-card"><div class="timer-label" id="timerLabel">СЛЕДУЮЩИЙ УРОК</div><div class="timer-value" id="timerValue">--:--:--</div><div class="timer-sub" id="timerSub">Добавь расписание уроков</div></div>
 <div class="card"><div class="row"><div><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="average">—</div></div><div style="text-align:right"><div class="muted">ТВОЯ ЦЕЛЬ</div><div style="font-size:21px" id="goalview">—</div></div></div><div class="dots" id="progress"></div><small class="note" id="progressText">Добавь оценки, чтобы увидеть статистику</small></div>
 <div class="row"><h2 style="margin:8px 0">Ближайшие дела</h2><button class="btn ghost small" onclick="showPage('tasks')">Все задания</button></div>
 <div class="card" id="homeTasks"></div>
@@ -50,7 +49,7 @@ small.note{color:#858d99;font-size:10px}
 <div class="page" id="tasks"><h1>Домашка</h1><p class="sub">Задания и дедлайны</p><button class="btn" onclick="addTask()">＋ Добавить задание</button><div id="taskList" class="card"></div></div>
 <div class="page" id="lessons"><h1>Уроки</h1><p class="sub">Твоё расписание на неделю</p><div class="dayrow" id="days"></div><button class="btn" onclick="addLesson()">＋ Добавить урок</button><div id="lessonList" class="card"></div></div>
 <div class="page" id="grades"><h1>Оценки</h1><p class="sub">Следи за успеваемостью</p><div class="card"><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="avg2">—</div></div><button class="btn" onclick="addGrade()">＋ Добавить оценку</button><div id="gradeList" class="card"></div></div>
-<div class="page" id="settings"><h1>Профиль</h1><p class="sub">Твоё личное пространство</p><div class="card"><strong>Синхронизация с «Моей школой»</strong><p class="sub" style="margin:8px 0 0">Пока не подключена. Данные в этом дневнике добавляются вручную. Автоматическое подключение возможно только при наличии официального разрешённого способа.</p></div><div class="card"><label>Имя</label><input id="editName"><label>Класс</label><input id="editClass"><label>Цель по среднему баллу</label><input id="editGoal" type="number" step=".1"><button class="btn" onclick="saveProfile()">Сохранить</button></div><button class="btn ghost" onclick="resetAll()">Сбросить дневник</button></div>
+<div class="page" id="settings"><h1>Профиль</h1><p class="sub">Твоё личное пространство</p><div class="card"><strong>Импорт из «Госуслуги Моя школа»</strong><p class="sub" style="margin:8px 0 12px">Скопируй данные через «Поделиться» → «Копировать» в школьном приложении и вставь сюда. Пароль и коды не нужны.</p><label>Что импортируем?</label><select id="importType"><option value="schedule">Расписание</option><option value="grade">Оценку</option><option value="task">Домашнее задание</option></select><label>Скопированный текст</label><textarea id="importText" rows="7" placeholder="Вставь сюда скопированный текст…"></textarea><button class="btn" style="width:100%" onclick="importSchoolData()">Распознать и импортировать</button><p class="sub" id="importStatus" style="margin:10px 0 0">Импорт добавляет новые записи и не удаляет существующие.</p></div><div class="card"><strong>Автоматическая синхронизация</strong><p class="sub" style="margin:8px 0 0">Пока не подключена. Этот импорт работает через копирование текста. Автоматическое получение новых оценок возможно только при наличии официального разрешённого доступа.</p></div><div class="card"><label>Имя</label><input id="editName"><label>Класс</label><input id="editClass"><label>Цель по среднему баллу</label><input id="editGoal" type="number" step=".1"><button class="btn" onclick="saveProfile()">Сохранить</button></div><button class="btn ghost" onclick="resetAll()">Сбросить дневник</button></div>
 </section></main>
 <nav id="nav" class="hidden">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
@@ -72,6 +71,48 @@ function addLesson(){let subject=prompt('Предмет:');if(!subject)return;le
 function delLesson(i){if(confirm('Удалить урок?')){db.lessons.splice(i,1);persist()}}
 function addGrade(){let subject=prompt('Предмет:');if(!subject)return;let val=Number(prompt('Оценка от 2 до 5:','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.grades.push({subject,val,date:new Date().toLocaleDateString('ru-RU')});persist()}
 function delGrade(i){if(confirm('Удалить оценку?')){db.grades.splice(i,1);persist()}}
+function importSchoolData(){
+ const raw=$('importText').value.trim(), type=$('importType').value;
+ if(!raw){$('importStatus').textContent='Сначала вставь скопированный текст.';return}
+ let added=0, skipped=0;
+ if(type==='schedule'){
+  const dateLine=raw.split(/\r?\n/).map(x=>x.trim()).find(x=>/\d{1,2}\s+[а-яё]+\s*,?\s*(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i.test(x));
+  const dayMatch=dateLine&&dateLine.match(/(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i);
+  const dayMap={понедельник:'Пн',вторник:'Вт',среда:'Ср',четверг:'Чт',пятница:'Пт',суббота:'Сб',воскресенье:'Вс'};
+  const day=dayMatch?dayMap[dayMatch[1].toLowerCase()]:null;
+  const dateMatch=dateLine&&dateLine.match(/\d{1,2}\s+[а-яё]+/i); const date=dateMatch?dateMatch[0]:'';
+  const lines=raw.split(/\r?\n/);
+  for(let i=0;i<lines.length;i++){
+   const m=lines[i].match(/(?:•\s*)?(.+?)\s+(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
+   if(!m)continue; const subject=m[1].replace(/^\s*•\s*/,'').trim(); const time=m[2]+'–'+m[3];
+   if(db.lessons.some(x=>x.day===(day||selectedDay)&&x.subject===subject&&x.time===time)){skipped++;continue}
+   db.lessons.push({day:day||selectedDay,subject,time,room:'',sourceDate:date});added++;
+  }
+  if(!added&&!skipped){$('importStatus').textContent='Не удалось распознать уроки. Скопируй весь текст расписания целиком.';return}
+ } else if(type==='grade'){
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const dateLine=lines.find(x=>/оценка за/i.test(x));
+  const dateMatch=dateLine&&dateLine.match(/\d{1,2}\s+[а-яё]+/i); const date=dateMatch?dateMatch[0]:new Date().toLocaleDateString('ru-RU');
+  const valIndex=lines.findIndex(x=>/^[2-5](?:\s|$)/.test(x));
+  if(valIndex<0){$('importStatus').textContent='Не нашёл оценку от 2 до 5 в тексте.';return}
+  const val=Number(lines[valIndex].match(/[2-5]/)[0]);
+  const subject=lines.slice(0,valIndex).filter(x=>!/^оценка за/i.test(x)).pop();
+  if(!subject){$('importStatus').textContent='Не удалось определить предмет.';return}
+  const comment=lines.slice(valIndex+1).find(x=>!/^отправлено из приложения/i.test(x))||'';
+  const exists=db.grades.some(g=>g.subject===subject&&g.val===val&&g.date===date&&g.comment===comment);
+  if(exists)skipped++;else{db.grades.push({subject,val,date,comment});added++}
+ } else {
+  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
+  const filtered=lines.filter(x=>!/^отправлено из приложения/i.test(x));
+  const dateLine=filtered.find(x=>/\d{1,2}\s+[а-яё]+/i.test(x));
+  const dateMatch=dateLine&&dateLine.match(/\d{1,2}\s+[а-яё]+/i); const due=dateMatch?dateMatch[0]:'';
+  const subject=filtered.find(x=>!/^домашн/i.test(x)&&x!==dateLine&&x.length<70)||'';
+  const title=filtered.filter(x=>x!==dateLine&&x!==subject&&!/^домашн/i.test(x)).join('\n');
+  if(!subject||!title){$('importStatus').textContent='Не удалось уверенно определить предмет и задание. Вставь текст целиком; если формат другой, покажем, как его обработать.';return}
+  if(db.tasks.some(t=>t.subject===subject&&t.title===title&&t.due===due))skipped++;else{db.tasks.push({subject,title,due,done:false});added++}
+ }
+ persist(); $('importText').value=''; $('importStatus').textContent='Готово: добавлено '+added+(skipped?', пропущено повторов: '+skipped:'')+'.';
+}
 function saveProfile(){db.profile.name=$('editName').value;db.profile.klass=$('editClass').value;db.profile.goal=$('editGoal').value;persist();alert('Сохранено')}
 function resetAll(){if(confirm('Удалить все данные дневника?')){localStorage.removeItem('diaryData');location.reload()}}
 function average(){return db.grades.length?(db.grades.reduce((a,g)=>a+g.val,0)/db.grades.length).toFixed(2):'—'}
@@ -80,17 +121,15 @@ $('setup').classList.add('hidden');$('main').classList.remove('hidden');$('nav')
 $('hello').textContent='Привет, '+db.profile.name+'!';$('classline').textContent=(db.profile.klass?db.profile.klass+' • ':'')+'Твой учебный день под контролем';$('avatar').textContent=db.profile.name[0].toUpperCase();$('today').textContent='• '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' •';
 $('average').textContent=average();$('avg2').textContent=average();$('goalview').textContent=db.profile.goal||'—';$('progress').innerHTML=Array.from({length:12},(_,i)=>'<i class="'+(db.grades.length&&i<Math.min(12,Math.round(Number(average())/5*12))?'on':'')+'"></i>').join('');$('progressText').textContent=db.grades.length?'Оценок добавлено: '+db.grades.length:'Добавь оценки, чтобы увидеть статистику';
 let pending=db.tasks.filter(t=>!t.done);$('homeTasks').innerHTML=pending.length?pending.slice(0,3).map(t=>`<div class="item"><div class="circle">✓</div><div class="itemmain"><strong>${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div></div>`).join(''):'<div class="empty">На сегодня всё спокойно ✦</div>';
-let todayKey=days[(new Date().getDay()+6)%7];let todayL=db.lessons.filter(l=>l.day===todayKey).sort((a,b)=>a.time.localeCompare(b.time));$('homeLessons').innerHTML=todayL.length?todayL.slice(0,3).map(l=>`<div class="item"><div class="circle">${esc(l.time||'•')}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div></div>`).join(''):'<div class="empty">Уроки на этот день ещё не добавлены</div>';
+let todayL=db.lessons.filter(l=>l.day===selectedDay);$('homeLessons').innerHTML=todayL.length?todayL.slice(0,3).map(l=>`<div class="item"><div class="circle">${esc(l.time||'•')}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div></div>`).join(''):'<div class="empty">Уроки на этот день ещё не добавлены</div>';
 $('taskList').innerHTML=db.tasks.length?db.tasks.map((t,i)=>`<div class="item"><input type="checkbox" style="width:19px;margin:0" ${t.done?'checked':''} onchange="toggleTask(${i})"><div class="itemmain"><strong style="${t.done?'text-decoration:line-through;color:#777':''}">${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div><button class="btn ghost small" onclick="delTask(${i})">×</button></div>`).join(''):'<div class="empty">Заданий пока нет</div>';
-let list=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.day===selectedDay).sort((a,b)=>a.time.localeCompare(b.time));let now=new Date(),isToday=selectedDay===days[(now.getDay()+6)%7],mins=now.getHours()*60+now.getMinutes();let activeIndex=isToday?list.findIndex(l=>{let m=timeMinutes(l.time);return m!==null&&mins>=m&&mins<m+40;}):-1;let nextIndex=isToday?list.findIndex(l=>{let m=timeMinutes(l.time);return m!==null&&m>mins;}):-1;$('lessonList').innerHTML=list.map((l,j)=>{let status=j===activeIndex?'current':j===nextIndex?'next':'';let tag=j===activeIndex?'ИДЁТ СЕЙЧАС':j===nextIndex?'СЛЕДУЮЩИЙ':'';return `<div class="lesson-row ${status}"><div class="lesson-time">${esc(l.time||'—')}</div><div class="lesson-info"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'40 минут')}</small></div>${tag?`<span class="lesson-tag">${tag}</span>`:''}<button class="btn ghost small" onclick="delLesson(${l._index})">×</button></div>`}).join('')||'<div class="empty">На этот день уроков нет</div>';
+$('lessonList').innerHTML=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.day===selectedDay).sort((a,b)=>a.time.localeCompare(b.time)).map(l=>`<div class="item"><div class="circle">${esc(l.time)}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div><button class="btn ghost small" onclick="delLesson(${l._index})">×</button></div>`).join('')||'<div class="empty">На этот день уроков нет</div>';
 $('gradeList').innerHTML=db.grades.length?db.grades.map((g,i)=>`<div class="item"><div class="itemmain"><strong>${esc(g.subject)}</strong><small>${esc(g.date)}</small></div><div class="grade">${g.val}</div><button class="btn ghost small" onclick="delGrade(${i})">×</button></div>`).join(''):'<div class="empty">Оценок пока нет</div>';
 $('editName').value=db.profile.name;$('editClass').value=db.profile.klass;$('editGoal').value=db.profile.goal;
 $('days').innerHTML=days.map(d=>`<button class="day ${d===selectedDay?'sel':''}" onclick="selectedDay='${d}';render()">${d}</button>`).join('');
 }
-function timeMinutes(value){if(!/^\d{1,2}:\d{2}$/.test(String(value||'')))return null;let [h,m]=value.split(':').map(Number);return h<24&&m<60?h*60+m:null}
-function updateTimer(){let label=$('timerLabel'),value=$('timerValue'),sub=$('timerSub');if(!label||!value||!sub)return;let now=new Date(),today=days[(now.getDay()+6)%7],list=db.lessons.filter(l=>l.day===today).map(l=>({...l,minutes:timeMinutes(l.time)})).filter(l=>l.minutes!==null).sort((a,b)=>a.minutes-b.minutes);if(!db.profile||!list.length){label.textContent='УЧЕБНЫЙ ТАЙМЕР';value.textContent='--:--:--';sub.textContent='Добавь уроки в расписание';return}let current=now.getHours()*60+now.getMinutes()+now.getSeconds()/60,active=list.find(l=>current>=l.minutes&&current<l.minutes+40),next=list.find(l=>l.minutes>current);let target,description;if(active){target=active.minutes+40;label.textContent='УРОК ИДЁТ';description=active.subject+' · до конца урока';}else if(next){target=next.minutes;label.textContent='СЛЕДУЮЩИЙ УРОК';description=next.subject+' · начало в '+next.time;}else{label.textContent='УЧЕБНЫЙ ДЕНЬ ЗАВЕРШЁН';value.textContent='✦';sub.textContent='На сегодня уроков больше нет';return}let seconds=Math.max(0,Math.floor(target*60-(now.getHours()*3600+now.getMinutes()*60+now.getSeconds())));let hh=String(Math.floor(seconds/3600)).padStart(2,'0'),mm=String(Math.floor(seconds%3600/60)).padStart(2,'0'),ss=String(seconds%60).padStart(2,'0');value.textContent=hh+':'+mm+':'+ss;sub.textContent=description+' · 40 минут';}
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-render();updateTimer();setInterval(updateTimer,1000);
+render();
 </script><script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
