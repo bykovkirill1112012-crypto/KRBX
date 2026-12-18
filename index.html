@@ -49,7 +49,8 @@ small.note{color:#858d99;font-size:10px}
 <div class="page" id="tasks"><h1>Домашка</h1><p class="sub">Задания и дедлайны</p><button class="btn" onclick="addTask()">＋ Добавить задание</button><div id="taskList" class="card"></div></div>
 <div class="page" id="lessons"><h1>Уроки</h1><p class="sub">Твоё расписание на неделю</p><div class="dayrow" id="days"></div><button class="btn" onclick="addLesson()">＋ Добавить урок</button><div id="lessonList" class="card"></div></div>
 <div class="page" id="grades"><h1>Оценки</h1><p class="sub">Следи за успеваемостью</p><div class="card"><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="avg2">—</div></div><button class="btn" onclick="addGrade()">＋ Добавить оценку</button><div id="gradeList" class="card"></div></div>
-<div class="page" id="settings"><h1>Профиль</h1><p class="sub">Твоё личное пространство</p><div class="card"><strong>Импорт из «Госуслуги Моя школа»</strong><p class="sub" style="margin:8px 0 12px">Скопируй данные через «Поделиться» → «Копировать» в школьном приложении и вставь сюда. Пароль и коды не нужны.</p><label>Что импортируем?</label><select id="importType"><option value="schedule">Расписание</option><option value="grade">Оценку</option><option value="task">Домашнее задание</option></select><label>Скопированный текст</label><textarea id="importText" rows="7" placeholder="Вставь сюда скопированный текст…"></textarea><button class="btn" style="width:100%" onclick="importSchoolData()">Распознать и импортировать</button><p class="sub" id="importStatus" style="margin:10px 0 0">Импорт добавляет новые записи и не удаляет существующие.</p></div><div class="card"><strong>Автоматическая синхронизация</strong><p class="sub" style="margin:8px 0 0">Пока не подключена. Этот импорт работает через копирование текста. Автоматическое получение новых оценок возможно только при наличии официального разрешённого доступа.</p></div><div class="card"><label>Имя</label><input id="editName"><label>Класс</label><input id="editClass"><label>Цель по среднему баллу</label><input id="editGoal" type="number" step=".1"><button class="btn" onclick="saveProfile()">Сохранить</button></div><button class="btn ghost" onclick="resetAll()">Сбросить дневник</button></div>
+<div class="page" id="settings"><h1>Профиль</h1><p class="sub">Твоё личное пространство</p><div class="card"><strong>Импорт из «Моей школы»</strong><p class="sub" style="margin:8px 0 12px">Скопируй текст расписания или оценки в приложении «Госуслуги Моя школа» и вставь сюда. Данные добавятся к существующим, старые записи не удаляются.</p><label>Вставь скопированный текст</label><textarea id="importText" rows="7" placeholder="Например:&#10;Оценка за 18 декабря&#10;&#10;Физика&#10;4&#10;Ответ на уроке"></textarea><button class="btn" onclick="importSchoolText()">Импортировать</button><p class="muted" id="importStatus" aria-live="polite"></p><small class="note">Поддерживается текст расписания и отдельной оценки. Домашние задания пока добавляй вручную — нужен пример текста из приложения.</small></div>
+<div class="card"><strong>Синхронизация с «Моей школой»</strong><p class="sub" style="margin:8px 0 0">Автоматическое подключение пока не настроено. Импорт работает вручную через копирование текста.</p></div><div class="card"><label>Имя</label><input id="editName"><label>Класс</label><input id="editClass"><label>Цель по среднему баллу</label><input id="editGoal" type="number" step=".1"><button class="btn" onclick="saveProfile()">Сохранить</button></div><button class="btn ghost" onclick="resetAll()">Сбросить дневник</button></div>
 </section></main>
 <nav id="nav" class="hidden">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
@@ -71,47 +72,48 @@ function addLesson(){let subject=prompt('Предмет:');if(!subject)return;le
 function delLesson(i){if(confirm('Удалить урок?')){db.lessons.splice(i,1);persist()}}
 function addGrade(){let subject=prompt('Предмет:');if(!subject)return;let val=Number(prompt('Оценка от 2 до 5:','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.grades.push({subject,val,date:new Date().toLocaleDateString('ru-RU')});persist()}
 function delGrade(i){if(confirm('Удалить оценку?')){db.grades.splice(i,1);persist()}}
-function importSchoolData(){
- const raw=$('importText').value.trim(), type=$('importType').value;
- if(!raw){$('importStatus').textContent='Сначала вставь скопированный текст.';return}
- let added=0, skipped=0;
- if(type==='schedule'){
-  const dateLine=raw.split(/\r?\n/).map(x=>x.trim()).find(x=>/\d{1,2}\s+[а-яё]+\s*,?\s*(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i.test(x));
-  const dayMatch=dateLine&&dateLine.match(/(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i);
-  const dayMap={понедельник:'Пн',вторник:'Вт',среда:'Ср',четверг:'Чт',пятница:'Пт',суббота:'Сб',воскресенье:'Вс'};
-  const day=dayMatch?dayMap[dayMatch[1].toLowerCase()]:null;
-  const dateMatch=dateLine&&dateLine.match(/\d{1,2}\s+[а-яё]+/i); const date=dateMatch?dateMatch[0]:'';
-  const lines=raw.split(/\r?\n/);
-  for(let i=0;i<lines.length;i++){
-   const m=lines[i].match(/(?:•\s*)?(.+?)\s+(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
-   if(!m)continue; const subject=m[1].replace(/^\s*•\s*/,'').trim(); const time=m[2]+'–'+m[3];
-   if(db.lessons.some(x=>x.day===(day||selectedDay)&&x.subject===subject&&x.time===time)){skipped++;continue}
-   db.lessons.push({day:day||selectedDay,subject,time,room:'',sourceDate:date});added++;
-  }
-  if(!added&&!skipped){$('importStatus').textContent='Не удалось распознать уроки. Скопируй весь текст расписания целиком.';return}
- } else if(type==='grade'){
-  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const dateLine=lines.find(x=>/оценка за/i.test(x));
-  const dateMatch=dateLine&&dateLine.match(/\d{1,2}\s+[а-яё]+/i); const date=dateMatch?dateMatch[0]:new Date().toLocaleDateString('ru-RU');
-  const valIndex=lines.findIndex(x=>/^[2-5](?:\s|$)/.test(x));
-  if(valIndex<0){$('importStatus').textContent='Не нашёл оценку от 2 до 5 в тексте.';return}
-  const val=Number(lines[valIndex].match(/[2-5]/)[0]);
-  const subject=lines.slice(0,valIndex).filter(x=>!/^оценка за/i.test(x)).pop();
-  if(!subject){$('importStatus').textContent='Не удалось определить предмет.';return}
-  const comment=lines.slice(valIndex+1).find(x=>!/^отправлено из приложения/i.test(x))||'';
-  const exists=db.grades.some(g=>g.subject===subject&&g.val===val&&g.date===date&&g.comment===comment);
-  if(exists)skipped++;else{db.grades.push({subject,val,date,comment});added++}
+function importSchoolText(){
+ const raw=$('importText').value.trim(); const status=$('importStatus');
+ if(!raw){status.textContent='Сначала вставь скопированный текст.';return}
+ const clean=raw.replace(/\r/g,'').replace(/Отправлено из приложения[\s\S]*/i,'').trim();
+ const gradeHeader=clean.match(/Оценка\s+за\s+(\d{1,2})\s+([а-яё]+)/i);
+ let added=0, duplicates=0, message=[];
+ if(gradeHeader){
+   const months={'января':0,'февраля':1,'марта':2,'апреля':3,'мая':4,'июня':5,'июля':6,'августа':7,'сентября':8,'октября':9,'ноября':10,'декабря':11};
+   const month=months[gradeHeader[2].toLowerCase()];
+   const year=new Date().getFullYear();
+   const date=month===undefined?new Date().toLocaleDateString('ru-RU'):new Date(year,month,Number(gradeHeader[1])).toLocaleDateString('ru-RU');
+   const lines=clean.split('\n').map(x=>x.trim()).filter(Boolean);
+   const headerIndex=lines.findIndex(x=>/^Оценка\s+за/i.test(x));
+   const subject=lines[headerIndex+1]||''; const val=Number(lines[headerIndex+2]);
+   const comment=lines.slice(headerIndex+3).join(' ').trim();
+   if(subject && Number.isInteger(val) && val>=2 && val<=5){
+     const exists=db.grades.some(g=>g.subject.toLowerCase()===subject.toLowerCase() && Number(g.val)===val && g.date===date && (g.comment||'')===comment);
+     if(exists)duplicates++; else {db.grades.push({subject,val,date,comment});added++;}
+     message.push('Оценка: '+(exists?'уже была':'добавлена'));
+   } else {status.textContent='Не удалось распознать оценку. Проверь, что после предмета указана оценка от 2 до 5.';return}
  } else {
-  const lines=raw.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
-  const filtered=lines.filter(x=>!/^отправлено из приложения/i.test(x));
-  const dateLine=filtered.find(x=>/\d{1,2}\s+[а-яё]+/i.test(x));
-  const dateMatch=dateLine&&dateLine.match(/\d{1,2}\s+[а-яё]+/i); const due=dateMatch?dateMatch[0]:'';
-  const subject=filtered.find(x=>!/^домашн/i.test(x)&&x!==dateLine&&x.length<70)||'';
-  const title=filtered.filter(x=>x!==dateLine&&x!==subject&&!/^домашн/i.test(x)).join('\n');
-  if(!subject||!title){$('importStatus').textContent='Не удалось уверенно определить предмет и задание. Вставь текст целиком; если формат другой, покажем, как его обработать.';return}
-  if(db.tasks.some(t=>t.subject===subject&&t.title===title&&t.due===due))skipped++;else{db.tasks.push({subject,title,due,done:false});added++}
+   const dateMatch=clean.match(/(\d{1,2})\s+([а-яё]+),?\s+(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i);
+   if(dateMatch){
+     const weekMap={'понедельник':'Пн','вторник':'Вт','среда':'Ср','четверг':'Чт','пятница':'Пт','суббота':'Сб','воскресенье':'Вс'};
+     const day=weekMap[dateMatch[3].toLowerCase()];
+     const lines=clean.split('\n').map(x=>x.trim()).filter(Boolean);
+     for(let i=0;i<lines.length;i++){
+       const timeLine=lines[i].match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+       if(timeLine){
+         const subject=lines[i-1]||'';
+         if(!subject || /^(\d{1,2})\s+[а-яё]+,/i.test(subject)) continue;
+         const time=timeLine[1]+'–'+timeLine[2];
+         const exists=db.lessons.some(l=>l.day===day && l.subject.toLowerCase()===subject.replace(/^•\s*/, '').toLowerCase() && l.time===time);
+         if(exists)duplicates++; else {db.lessons.push({day,subject:subject.replace(/^•\s*/, ''),time,room:''});added++;}
+       }
+     }
+     message.push('Расписание за '+dateMatch[1]+' '+dateMatch[2]+': '+(added?'уроки добавлены':'новых уроков нет'));
+   } else {status.textContent='Не распознал формат. Вставь текст расписания с датой и временем или текст отдельной оценки.';return}
  }
- persist(); $('importText').value=''; $('importStatus').textContent='Готово: добавлено '+added+(skipped?', пропущено повторов: '+skipped:'')+'.';
+ localStorage.diaryData=JSON.stringify(db);render();
+ status.textContent=message.join('. ')+'. Добавлено: '+added+'. Повторов пропущено: '+duplicates+'.';
+ $('importText').value='';
 }
 function saveProfile(){db.profile.name=$('editName').value;db.profile.klass=$('editClass').value;db.profile.goal=$('editGoal').value;persist();alert('Сохранено')}
 function resetAll(){if(confirm('Удалить все данные дневника?')){localStorage.removeItem('diaryData');location.reload()}}
@@ -124,7 +126,7 @@ let pending=db.tasks.filter(t=>!t.done);$('homeTasks').innerHTML=pending.length?
 let todayL=db.lessons.filter(l=>l.day===selectedDay);$('homeLessons').innerHTML=todayL.length?todayL.slice(0,3).map(l=>`<div class="item"><div class="circle">${esc(l.time||'•')}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div></div>`).join(''):'<div class="empty">Уроки на этот день ещё не добавлены</div>';
 $('taskList').innerHTML=db.tasks.length?db.tasks.map((t,i)=>`<div class="item"><input type="checkbox" style="width:19px;margin:0" ${t.done?'checked':''} onchange="toggleTask(${i})"><div class="itemmain"><strong style="${t.done?'text-decoration:line-through;color:#777':''}">${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div><button class="btn ghost small" onclick="delTask(${i})">×</button></div>`).join(''):'<div class="empty">Заданий пока нет</div>';
 $('lessonList').innerHTML=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.day===selectedDay).sort((a,b)=>a.time.localeCompare(b.time)).map(l=>`<div class="item"><div class="circle">${esc(l.time)}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div><button class="btn ghost small" onclick="delLesson(${l._index})">×</button></div>`).join('')||'<div class="empty">На этот день уроков нет</div>';
-$('gradeList').innerHTML=db.grades.length?db.grades.map((g,i)=>`<div class="item"><div class="itemmain"><strong>${esc(g.subject)}</strong><small>${esc(g.date)}</small></div><div class="grade">${g.val}</div><button class="btn ghost small" onclick="delGrade(${i})">×</button></div>`).join(''):'<div class="empty">Оценок пока нет</div>';
+$('gradeList').innerHTML=db.grades.length?db.grades.map((g,i)=>`<div class="item"><div class="itemmain"><strong>${esc(g.subject)}</strong><small>${esc(g.date)}${g.comment?' · '+esc(g.comment):''}</small></div><div class="grade">${g.val}</div><button class="btn ghost small" onclick="delGrade(${i})">×</button></div>`).join(''):'<div class="empty">Оценок пока нет</div>';
 $('editName').value=db.profile.name;$('editClass').value=db.profile.klass;$('editGoal').value=db.profile.goal;
 $('days').innerHTML=days.map(d=>`<button class="day ${d===selectedDay?'sel':''}" onclick="selectedDay='${d}';render()">${d}</button>`).join('');
 }
