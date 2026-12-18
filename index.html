@@ -24,6 +24,11 @@ nav button{background:none;border:0;color:#7f8794;font-size:10px;display:flex;fl
 .item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #242932}.item:last-child{border:0}.circle{width:31px;height:31px;border:1px solid #535a65;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#d9dce2;flex-shrink:0}.itemmain{flex:1}.itemmain strong{display:block;font-size:14px}.itemmain small{color:var(--muted);font-size:11px}.grade{font-size:19px;font-weight:700}
 .empty{text-align:center;color:var(--muted);padding:30px 8px;font-size:13px}.hidden{display:none!important}.dayrow{display:flex;gap:7px;overflow:auto;margin:15px 0}.day{border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:#aab0ba;background:#090b0e;font-size:11px;white-space:nowrap}.day.sel{background:#e5e7eb;color:#090a0c}
 small.note{color:#858d99;font-size:10px}
+.timer-card{text-align:center;padding:20px 15px}
+.timer-label{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.timer-count{font-size:43px;font-weight:700;letter-spacing:1px;margin:12px 0;font-variant-numeric:tabular-nums}
+.timer-title{font-size:16px;font-weight:650}
+.timer-hint{font-size:12px;color:var(--muted);margin-top:7px}
 </style></head>
 <body><main class="app">
 <header><div class="brand">УГОЛОВНОЕ ДЕЛО</div><div class="avatar" id="avatar">A</div></header>
@@ -39,6 +44,12 @@ small.note{color:#858d99;font-size:10px}
 <section id="main" class="hidden">
 <div class="page active" id="home">
 <div class="pill" id="today">• Сегодня •</div>
+<div class="card timer-card">
+  <div class="timer-label" id="timerLabel">УЧЕБНЫЙ ТАЙМЕР</div>
+  <div class="timer-title" id="timerTitle">Загрузка...</div>
+  <div class="timer-count" id="timerCount">00:00:00</div>
+  <div class="timer-hint" id="timerHint">До следующего события</div>
+</div>
 <h1 id="hello">Привет!</h1><p class="sub" id="classline">Твой учебный день под контролем</p>
 <div class="card"><div class="row"><div><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="average">—</div></div><div style="text-align:right"><div class="muted">ТВОЯ ЦЕЛЬ</div><div style="font-size:21px" id="goalview">—</div></div></div><div class="dots" id="progress"></div><small class="note" id="progressText">Добавь оценки, чтобы увидеть статистику</small></div>
 <div class="row"><h2 style="margin:8px 0">Ближайшие дела</h2><button class="btn ghost small" onclick="showPage('tasks')">Все задания</button></div>
@@ -63,6 +74,33 @@ small.note{color:#858d99;font-size:10px}
 const $=id=>document.getElementById(id);let db=JSON.parse(localStorage.diaryData||'{"profile":null,"tasks":[],"lessons":[],"grades":[]}');
 const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let selectedDay=days[(new Date().getDay()+6)%7];
 function persist(){localStorage.diaryData=JSON.stringify(db);render()}
+function updateTimer(){
+ const label=$('timerLabel');
+ if(!label)return;
+ const title=$('timerTitle'),count=$('timerCount'),hint=$('timerHint');
+ const now=new Date(),todayIndex=(now.getDay()+6)%7,slots=[];
+ for(let offset=0;offset<=7;offset++){
+   const day=days[(todayIndex+offset)%7];
+   db.lessons.filter(l=>l.day===day).forEach(l=>{
+     const match=String(l.time||'').match(/(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
+     if(!match)return;
+     const a=match[1].split(':').map(Number),b=match[2].split(':').map(Number);
+     const start=new Date(now);start.setDate(now.getDate()+offset);start.setHours(a[0],a[1],0,0);
+     const end=new Date(now);end.setDate(now.getDate()+offset);end.setHours(b[0],b[1],0,0);
+     if(end<=start)end.setDate(end.getDate()+1);
+     slots.push({subject:l.subject,start,end});
+   });
+ }
+ slots.sort((a,b)=>a.start-b.start);
+ const active=slots.find(s=>now>=s.start&&now<s.end),next=slots.find(s=>s.start>now);
+ let target;
+ if(active){label.textContent='УРОК ИДЁТ';title.textContent=active.subject;target=active.end;hint.textContent='До окончания урока';}
+ else if(next){label.textContent='СЛЕДУЮЩИЙ УРОК';title.textContent=next.subject;target=next.start;hint.textContent='До начала урока';}
+ else{label.textContent='УЧЕБНЫЙ ТАЙМЕР';title.textContent='Уроков больше нет';count.textContent='—';hint.textContent='На ближайшие дни уроки не найдены';return;}
+ const seconds=Math.max(0,Math.floor((target-now)/1000));
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+ count.textContent=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+}
 function finishSetup(){let name=$('name').value.trim();if(!name){alert('Введи имя');return}db.profile={name,klass:$('klass').value||'',goal:$('goal').value||'4.5'};persist()}
 function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
 function addTask(){let subject=prompt('Предмет:');if(!subject)return;let title=prompt('Что задали?');if(!title)return;let due=prompt('Срок (например, завтра):','');db.tasks.push({subject,title,due,done:false});persist()}
@@ -129,9 +167,11 @@ $('lessonList').innerHTML=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.d
 $('gradeList').innerHTML=db.grades.length?db.grades.map((g,i)=>`<div class="item"><div class="itemmain"><strong>${esc(g.subject)}</strong><small>${esc(g.date)}${g.comment?' · '+esc(g.comment):''}</small></div><div class="grade">${g.val}</div><button class="btn ghost small" onclick="delGrade(${i})">×</button></div>`).join(''):'<div class="empty">Оценок пока нет</div>';
 $('editName').value=db.profile.name;$('editClass').value=db.profile.klass;$('editGoal').value=db.profile.goal;
 $('days').innerHTML=days.map(d=>`<button class="day ${d===selectedDay?'sel':''}" onclick="selectedDay='${d}';render()">${d}</button>`).join('');
+updateTimer();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();
+setInterval(updateTimer,1000);
 </script><script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
