@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#050608">
+<meta name="description" content="Личный учебный дневник">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png"><title>Уголовное дело — электронный дневник</title>
+<style>
+:root{--bg:#050608;--panel:#0d0f13;--panel2:#14171d;--line:#343941;--muted:#9299a5;--white:#f4f5f7;--accent:#d9dce2;--green:#a8d7bd}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.5;background-image:radial-gradient(#fff 1px,transparent 1.5px),radial-gradient(#aaa 1px,transparent 1.5px);background-size:39px 43px,67px 71px;background-position:4px 8px,21px 31px}
+.app{position:relative;max-width:520px;margin:auto;min-height:100vh;padding:18px 16px 100px}
+header{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 22px}.brand{font-size:11px;letter-spacing:3px;color:#aeb3bd}.avatar{border:1px solid var(--line);border-radius:50%;width:36px;height:36px;display:grid;place-items:center}
+h1{font-size:29px;letter-spacing:-.7px;margin:6px 0 5px}h2{font-size:21px;margin:0 0 15px}p.sub{color:var(--muted);margin:0 0 20px;font-size:13px}
+.pill{border:1px solid var(--line);border-radius:30px;padding:10px 14px;text-align:center;font-size:12px;color:#d4d7dc;background:#090b0e}
+.card{background:rgba(13,15,19,.93);border:1px solid #292e36;border-radius:19px;padding:15px;margin:12px 0;backdrop-filter:blur(8px)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}.muted{color:var(--muted);font-size:12px}.big{font-size:33px;font-weight:650;letter-spacing:-1px}.btn{background:#e5e7eb;color:#08090b;border:0;border-radius:30px;padding:12px 17px;font-weight:650;font-size:13px;cursor:pointer}.btn.ghost{background:transparent;color:#e5e7eb;border:1px solid var(--line)}.btn.small{padding:8px 12px;font-size:12px}
+input,select,textarea{width:100%;background:#090b0e;border:1px solid #3a404a;border-radius:12px;color:white;padding:13px;margin:6px 0 12px;font:inherit;outline:none}label{font-size:12px;color:#aeb4bf}
+nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;justify-content:space-around;background:rgba(8,10,13,.96);border-top:1px solid #282d35;padding:9px 5px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
+nav button{background:none;border:0;color:#7f8794;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 3px;min-width:0}nav button b{font-size:19px;font-weight:400}nav button.active{color:#fff}
+.page{display:none}.page.active{display:block}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:13px 0}.dots i{height:6px;border-radius:5px;background:#343a44}.dots i.on{background:#e4e6eb}
+.item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #242932}.item:last-child{border:0}.circle{width:31px;height:31px;border:1px solid #535a65;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#d9dce2;flex-shrink:0}.itemmain{flex:1}.itemmain strong{display:block;font-size:14px}.itemmain small{color:var(--muted);font-size:11px}.grade{font-size:19px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:30px 8px;font-size:13px}.hidden{display:none!important}.dayrow{display:flex;gap:7px;overflow:auto;margin:15px 0}.day{border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:#aab0ba;background:#090b0e;font-size:11px;white-space:nowrap}.day.sel{background:#e5e7eb;color:#090a0c}
+small.note{color:#858d99;font-size:10px}
+.timer-card{text-align:center;padding:20px 15px}
+.timer-label{font-size:11px;letter-spacing:2px;color:var(--muted)}
+.timer-count{font-size:43px;font-weight:700;letter-spacing:1px;margin:12px 0;font-variant-numeric:tabular-nums}
+.timer-title{font-size:16px;font-weight:650}
+.timer-hint{font-size:12px;color:var(--muted);margin-top:7px}
+
+.performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.statbox{background:#090b0e;border:1px solid #292e36;border-radius:13px;padding:12px}.statbox .big{font-size:25px}.subject-line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #242932}.subject-line:last-child{border:0}
+</style></head>
+<body><main class="app">
+<header><div class="brand">УГОЛОВНОЕ ДЕЛО</div><div class="avatar" id="avatar">A</div></header>
+<section id="setup">
+<h1>Дело открыто.</h1><p class="sub">Твой личный учебный дневник</p>
+<div class="card">
+<label>Как тебя зовут?</label><input id="name" placeholder="Например, Артём">
+<label>Класс</label><input id="klass" placeholder="Например, 8Б">
+<label>Цель по среднему баллу</label><input id="goal" type="number" min="2" max="5" step=".1" placeholder="Например, 4.5">
+<button class="btn" style="width:100%" onclick="finishSetup()">Начать →</button>
+</div><small class="note">Данные сохраняются только на этом устройстве.</small>
+</section>
+<section id="main" class="hidden">
+<div class="page active" id="home">
+<div class="pill" id="today">• Сегодня •</div>
+<div class="card timer-card">
+  <div class="timer-label" id="timerLabel">УЧЕБНЫЙ ТАЙМЕР</div>
+  <div class="timer-title" id="timerTitle">Загрузка...</div>
+  <div class="timer-count" id="timerCount">00:00:00</div>
+  <div class="timer-hint" id="timerHint">До следующего события</div>
+</div>
+<h1 id="hello">Привет!</h1><p class="sub" id="classline">Твой учебный день под контролем</p>
+<div class="card"><div class="row"><div><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="average">—</div></div><div style="text-align:right"><div class="muted">ТВОЯ ЦЕЛЬ</div><div style="font-size:21px" id="goalview">—</div></div></div><div class="dots" id="progress"></div><small class="note" id="progressText">Добавь оценки, чтобы увидеть статистику</small></div>
+<div class="row"><h2 style="margin:8px 0">Ближайшие дела</h2><button class="btn ghost small" onclick="showPage('tasks')">Все задания</button></div>
+<div class="card" id="homeTasks"></div>
+<div class="row"><h2 style="margin:15px 0 5px">Расписание</h2><button class="btn ghost small" onclick="showPage('lessons')">Открыть</button></div>
+<div class="card" id="homeLessons"></div>
+</div>
+<div class="page" id="tasks"><h1>Домашка</h1><p class="sub">Задания и дедлайны</p><button class="btn" onclick="addTask()">＋ Добавить задание</button><div id="taskList" class="card"></div></div>
+<div class="page" id="lessons"><h1>Уроки</h1><p class="sub">Твоё расписание на неделю</p><div class="dayrow" id="days"></div><button class="btn" onclick="addLesson()">＋ Добавить урок</button><div id="lessonList" class="card"></div></div>
+<div class="page" id="grades"><h1>Оценки</h1><p class="sub">Следи за успеваемостью</p><div class="card"><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="avg2">—</div></div><button class="btn" onclick="addGrade()">＋ Добавить оценку</button><div id="gradeList" class="card"></div></div>
+<div class="page" id="performance"><h1>Успеваемость</h1><p class="sub">Статистика и итоговые оценки</p>
+<div class="card"><label>Как устроен учебный год?</label><select id="periodType" onchange="changePeriodType(this.value)"><option value="quarters">4 четверти</option><option value="trimesters">3 триместра</option><option value="semesters">2 полугодия</option></select>
+<label>Выбранный период</label><select id="periodSelect" onchange="changePeriod(this.value)"></select>
+<div class="performance-grid"><div class="statbox"><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="periodAverage">—</div></div><div class="statbox"><div class="muted">ОЦЕНОК</div><div class="big" id="periodCount">0</div></div></div>
+<p class="muted" id="periodGradeCounts">Пятёрок: 0 · Четвёрок: 0 · Троек: 0 · Двоек: 0</p></div>
+<div class="card"><strong>Средний балл по предметам</strong><div id="subjectStats" class="muted" style="margin-top:8px">Пока нет оценок за этот период.</div></div>
+<div class="card"><strong>Итоговые оценки</strong><p class="muted">Прогноз рассчитывается по среднему баллу. Официальную оценку выставляет учитель.</p><button class="btn small" onclick="setFinalGrade()">＋ Указать итоговую оценку</button><div id="finalList" style="margin-top:8px"></div></div>
+<div class="card"><strong>Старые оценки</strong><p class="muted">Оценки, добавленные до обновления, ещё не привязаны к периоду.</p><button class="btn ghost small" onclick="assignOldGrades()">Привязать старые оценки к выбранному периоду</button></div>
+</div>
+<div class="page" id="settings"><h1>Профиль</h1><p class="sub">Твоё личное пространство</p><div class="card"><strong>Импорт из «Моей школы»</strong><p class="sub" style="margin:8px 0 12px">Скопируй текст расписания или оценки в приложении «Госуслуги Моя школа» и вставь сюда. Данные добавятся к существующим, старые записи не удаляются.</p><label>Вставь скопированный текст</label><textarea id="importText" rows="7" placeholder="Например:&#10;Оценка за 18 декабря&#10;&#10;Физика&#10;4&#10;Ответ на уроке"></textarea><button class="btn" onclick="importSchoolText()">Импортировать</button><p class="muted" id="importStatus" aria-live="polite"></p><small class="note">Поддерживается текст расписания и отдельной оценки. Домашние задания пока добавляй вручную — нужен пример текста из приложения.</small></div>
+<div class="card"><strong>Синхронизация с «Моей школой»</strong><p class="sub" style="margin:8px 0 0">Автоматическое подключение пока не настроено. Импорт работает вручную через копирование текста.</p></div><div class="card"><label>Имя</label><input id="editName"><label>Класс</label><input id="editClass"><label>Цель по среднему баллу</label><input id="editGoal" type="number" step=".1"><button class="btn" onclick="saveProfile()">Сохранить</button></div><button class="btn ghost" onclick="resetAll()">Сбросить дневник</button></div>
+</section></main>
+<nav id="nav" class="hidden">
+<button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
+<button data-page="tasks" onclick="showPage('tasks')"><b>☷</b>Домашка</button>
+<button data-page="lessons" onclick="showPage('lessons')"><b>▦</b>Уроки</button>
+<button data-page="grades" onclick="showPage('grades')"><b>☆</b>Оценки</button>
+<button data-page="performance" onclick="showPage('performance')"><b>▤</b>Успеваемость</button>
+<button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Профиль</button>
+</nav>
+<script>
+const $=id=>document.getElementById(id);let db=JSON.parse(localStorage.diaryData||'{"profile":null,"tasks":[],"lessons":[],"grades":[]}');
+db.settings=db.settings||{periodType:'quarters'};db.finals=db.finals||{};
+let selectedPeriod=currentPeriod();
+const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let selectedDay=days[(new Date().getDay()+6)%7];
+function persist(){localStorage.diaryData=JSON.stringify(db);render()}
+function updateTimer(){
+ const label=$('timerLabel');
+ if(!label)return;
+ const title=$('timerTitle'),count=$('timerCount'),hint=$('timerHint');
+ const now=new Date(),todayIndex=(now.getDay()+6)%7,slots=[];
+ for(let offset=0;offset<=7;offset++){
+   const day=days[(todayIndex+offset)%7];
+   db.lessons.filter(l=>l.day===day).forEach(l=>{
+     const match=String(l.time||'').match(/(\d{1,2}:\d{2})\s*[-–—]\s*(\d{1,2}:\d{2})/);
+     if(!match)return;
+     const a=match[1].split(':').map(Number),b=match[2].split(':').map(Number);
+     const start=new Date(now);start.setDate(now.getDate()+offset);start.setHours(a[0],a[1],0,0);
+     const end=new Date(now);end.setDate(now.getDate()+offset);end.setHours(b[0],b[1],0,0);
+     if(end<=start)end.setDate(end.getDate()+1);
+     slots.push({subject:l.subject,start,end});
+   });
+ }
+ slots.sort((a,b)=>a.start-b.start);
+ const active=slots.find(s=>now>=s.start&&now<s.end),next=slots.find(s=>s.start>now);
+ let target;
+ if(active){label.textContent='УРОК ИДЁТ';title.textContent=active.subject;target=active.end;hint.textContent='До окончания урока';}
+ else if(next){label.textContent='СЛЕДУЮЩИЙ УРОК';title.textContent=next.subject;target=next.start;hint.textContent='До начала урока';}
+ else{label.textContent='УЧЕБНЫЙ ТАЙМЕР';title.textContent='Уроков больше нет';count.textContent='—';hint.textContent='На ближайшие дни уроки не найдены';return;}
+ const seconds=Math.max(0,Math.floor((target-now)/1000));
+ const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=seconds%60;
+ count.textContent=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
+}
+function finishSetup(){let name=$('name').value.trim();if(!name){alert('Введи имя');return}db.profile={name,klass:$('klass').value||'',goal:$('goal').value||'4.5'};persist()}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
+function addTask(){let subject=prompt('Предмет:');if(!subject)return;let title=prompt('Что задали?');if(!title)return;let due=prompt('Срок (например, завтра):','');db.tasks.push({subject,title,due,done:false});persist()}
+function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
+function delTask(i){if(confirm('Удалить задание?')){db.tasks.splice(i,1);persist()}}
+function addLesson(){let subject=prompt('Предмет:');if(!subject)return;let time=prompt('Время урока:','08:30')||'';let room=prompt('Кабинет:','')||'';db.lessons.push({day:selectedDay,subject,time,room});persist()}
+function delLesson(i){if(confirm('Удалить урок?')){db.lessons.splice(i,1);persist()}}
+function addGrade(){let subject=prompt('Предмет:');if(!subject)return;let val=Number(prompt('Оценка от 2 до 5:','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.grades.push({subject,val,date:new Date().toLocaleDateString('ru-RU'),period:selectedPeriod});persist()}
+function delGrade(i){if(confirm('Удалить оценку?')){db.grades.splice(i,1);persist()}}
+function importSchoolText(){
+ const raw=$('importText').value.trim(); const status=$('importStatus');
+ if(!raw){status.textContent='Сначала вставь скопированный текст.';return}
+ const clean=raw.replace(/\r/g,'').replace(/Отправлено из приложения[\s\S]*/i,'').trim();
+ const gradeHeader=clean.match(/Оценка\s+за\s+(\d{1,2})\s+([а-яё]+)/i);
+ let added=0, duplicates=0, message=[];
+ if(gradeHeader){
+   const months={'января':0,'февраля':1,'марта':2,'апреля':3,'мая':4,'июня':5,'июля':6,'августа':7,'сентября':8,'октября':9,'ноября':10,'декабря':11};
+   const month=months[gradeHeader[2].toLowerCase()];
+   const year=new Date().getFullYear();
+   const date=month===undefined?new Date().toLocaleDateString('ru-RU'):new Date(year,month,Number(gradeHeader[1])).toLocaleDateString('ru-RU');
+   const lines=clean.split('\n').map(x=>x.trim()).filter(Boolean);
+   const headerIndex=lines.findIndex(x=>/^Оценка\s+за/i.test(x));
+   const subject=lines[headerIndex+1]||''; const val=Number(lines[headerIndex+2]);
+   const comment=lines.slice(headerIndex+3).join(' ').trim();
+   if(subject && Number.isInteger(val) && val>=2 && val<=5){
+     const exists=db.grades.some(g=>g.subject.toLowerCase()===subject.toLowerCase() && Number(g.val)===val && g.date===date && (g.comment||'')===comment);
+     if(exists)duplicates++; else {db.grades.push({subject,val,date,comment,period:selectedPeriod});added++;}
+     message.push('Оценка: '+(exists?'уже была':'добавлена'));
+   } else {status.textContent='Не удалось распознать оценку. Проверь, что после предмета указана оценка от 2 до 5.';return}
+ } else {
+   const dateMatch=clean.match(/(\d{1,2})\s+([а-яё]+),?\s+(понедельник|вторник|среда|четверг|пятница|суббота|воскресенье)/i);
+   if(dateMatch){
+     const weekMap={'понедельник':'Пн','вторник':'Вт','среда':'Ср','четверг':'Чт','пятница':'Пт','суббота':'Сб','воскресенье':'Вс'};
+     const day=weekMap[dateMatch[3].toLowerCase()];
+     const lines=clean.split('\n').map(x=>x.trim()).filter(Boolean);
+     for(let i=0;i<lines.length;i++){
+       const timeLine=lines[i].match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})/);
+       if(timeLine){
+         const subject=lines[i-1]||'';
+         if(!subject || /^(\d{1,2})\s+[а-яё]+,/i.test(subject)) continue;
+         const time=timeLine[1]+'–'+timeLine[2];
+         const exists=db.lessons.some(l=>l.day===day && l.subject.toLowerCase()===subject.replace(/^•\s*/, '').toLowerCase() && l.time===time);
+         if(exists)duplicates++; else {db.lessons.push({day,subject:subject.replace(/^•\s*/, ''),time,room:''});added++;}
+       }
+     }
+     message.push('Расписание за '+dateMatch[1]+' '+dateMatch[2]+': '+(added?'уроки добавлены':'новых уроков нет'));
+   } else {status.textContent='Не распознал формат. Вставь текст расписания с датой и временем или текст отдельной оценки.';return}
+ }
+ localStorage.diaryData=JSON.stringify(db);render();
+ status.textContent=message.join('. ')+'. Добавлено: '+added+'. Повторов пропущено: '+duplicates+'.';
+ $('importText').value='';
+}
+function saveProfile(){db.profile.name=$('editName').value;db.profile.klass=$('editClass').value;db.profile.goal=$('editGoal').value;persist();alert('Сохранено')}
+function resetAll(){if(confirm('Удалить все данные дневника?')){localStorage.removeItem('diaryData');location.reload()}}
+function periodNames(){return db.settings.periodType==='trimesters'?['1-й триместр','2-й триместр','3-й триместр']:db.settings.periodType==='semesters'?['1-е полугодие','2-е полугодие']:['1-я четверть','2-я четверть','3-я четверть','4-я четверть']}
+function currentPeriod(){const m=new Date().getMonth()+1;const type=(db&&db.settings&&db.settings.periodType)||'quarters';if(type==='trimesters')return m>=9&&m<=11?'1-й триместр':m===12||m<=2?'2-й триместр':'3-й триместр';if(type==='semesters')return m>=9&&m<=12?'1-е полугодие':'2-е полугодие';return m>=9&&m<=10?'1-я четверть':m===11||m===12?'2-я четверть':m>=1&&m<=3?'3-я четверть':'4-я четверть'}
+function changePeriodType(v){db.settings.periodType=v;selectedPeriod=currentPeriod();persist()}
+function changePeriod(v){selectedPeriod=v;render()}
+function setFinalGrade(){let subject=prompt('Предмет для итоговой оценки:');if(!subject)return;let val=Number(prompt('Официальная итоговая оценка (2–5):','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.finals[subject.trim().toLowerCase()+'|'+selectedPeriod]={subject:subject.trim(),val,period:selectedPeriod};persist()}
+function assignOldGrades(){let old=db.grades.filter(g=>!g.period);if(!old.length){alert('Все оценки уже привязаны к периодам.');return}if(confirm('Привязать '+old.length+' старых оценок к периоду «'+selectedPeriod+'»?')){old.forEach(g=>g.period=selectedPeriod);persist()}}
+function renderPerformance(){
+ const type=$('periodType'),sel=$('periodSelect');if(!type||!sel)return;
+ type.value=db.settings.periodType;const names=periodNames();if(!names.includes(selectedPeriod))selectedPeriod=currentPeriod();
+ sel.innerHTML=names.map(n=>'<option value="'+n+'">'+n+'</option>').join('');sel.value=selectedPeriod;
+ const list=db.grades.filter(g=>g.period===selectedPeriod),avg=list.length?(list.reduce((a,g)=>a+Number(g.val),0)/list.length).toFixed(2):'—';
+ $('periodAverage').textContent=avg;$('periodCount').textContent=list.length;
+ $('periodGradeCounts').textContent=[5,4,3,2].map(n=>({5:'Пятёрок: ',4:'Четвёрок: ',3:'Троек: ',2:'Двоек: '}[n])+list.filter(g=>Number(g.val)===n).length).join(' · ');
+ const subjects=[...new Set(list.map(g=>g.subject))];
+ $('subjectStats').innerHTML=subjects.length?subjects.map(sub=>{const a=list.filter(g=>g.subject===sub),mean=(a.reduce((x,g)=>x+Number(g.val),0)/a.length).toFixed(2);return '<div class="subject-line"><span>'+esc(sub)+'</span><strong>'+mean+'</strong></div>'}).join(''):'Пока нет оценок за этот период.';
+ const finals=Object.values(db.finals).filter(f=>f.period===selectedPeriod);
+ const allSubs=[...new Set([...subjects,...finals.map(f=>f.subject)])];
+ $('finalList').innerHTML=allSubs.length?allSubs.map(sub=>{const f=finals.find(x=>x.subject.toLowerCase()===sub.toLowerCase()),a=list.filter(g=>g.subject.toLowerCase()===sub.toLowerCase()),mean=a.length?(a.reduce((x,g)=>x+Number(g.val),0)/a.length):null,forecast=mean===null?'нет оценок':(mean>=4.5?'5':mean>=3.5?'4':mean>=2.5?'3':'2');return '<div class="subject-line"><span>'+esc(sub)+'<small class="muted" style="display:block">'+(f?'Официальная оценка':'Предварительно: '+forecast)+'</small></span><strong>'+(f?f.val:forecast)+'</strong></div>'}).join(''):'Итоговых оценок пока нет.';
+}
+function average(){return db.grades.length?(db.grades.reduce((a,g)=>a+g.val,0)/db.grades.length).toFixed(2):'—'}
+function render(){if(!db.profile){$('setup').classList.remove('hidden');$('main').classList.add('hidden');$('nav').classList.add('hidden');return}
+$('setup').classList.add('hidden');$('main').classList.remove('hidden');$('nav').classList.remove('hidden');
+$('hello').textContent='Привет, '+db.profile.name+'!';$('classline').textContent=(db.profile.klass?db.profile.klass+' • ':'')+'Твой учебный день под контролем';$('avatar').textContent=db.profile.name[0].toUpperCase();$('today').textContent='• '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' •';
+$('average').textContent=average();$('avg2').textContent=average();$('goalview').textContent=db.profile.goal||'—';$('progress').innerHTML=Array.from({length:12},(_,i)=>'<i class="'+(db.grades.length&&i<Math.min(12,Math.round(Number(average())/5*12))?'on':'')+'"></i>').join('');$('progressText').textContent=db.grades.length?'Оценок добавлено: '+db.grades.length:'Добавь оценки, чтобы увидеть статистику';
+let pending=db.tasks.filter(t=>!t.done);$('homeTasks').innerHTML=pending.length?pending.slice(0,3).map(t=>`<div class="item"><div class="circle">✓</div><div class="itemmain"><strong>${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div></div>`).join(''):'<div class="empty">На сегодня всё спокойно ✦</div>';
+let todayL=db.lessons.filter(l=>l.day===selectedDay);$('homeLessons').innerHTML=todayL.length?todayL.slice(0,3).map(l=>`<div class="item"><div class="circle">${esc(l.time||'•')}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div></div>`).join(''):'<div class="empty">Уроки на этот день ещё не добавлены</div>';
+$('taskList').innerHTML=db.tasks.length?db.tasks.map((t,i)=>`<div class="item"><input type="checkbox" style="width:19px;margin:0" ${t.done?'checked':''} onchange="toggleTask(${i})"><div class="itemmain"><strong style="${t.done?'text-decoration:line-through;color:#777':''}">${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div><button class="btn ghost small" onclick="delTask(${i})">×</button></div>`).join(''):'<div class="empty">Заданий пока нет</div>';
+$('lessonList').innerHTML=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.day===selectedDay).sort((a,b)=>a.time.localeCompare(b.time)).map(l=>`<div class="item"><div class="circle">${esc(l.time)}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div><button class="btn ghost small" onclick="delLesson(${l._index})">×</button></div>`).join('')||'<div class="empty">На этот день уроков нет</div>';
+$('gradeList').innerHTML=db.grades.length?db.grades.map((g,i)=>`<div class="item"><div class="itemmain"><strong>${esc(g.subject)}</strong><small>${esc(g.date)}${g.comment?' · '+esc(g.comment):''}</small></div><div class="grade">${g.val}</div><button class="btn ghost small" onclick="delGrade(${i})">×</button></div>`).join(''):'<div class="empty">Оценок пока нет</div>';
+$('editName').value=db.profile.name;$('editClass').value=db.profile.klass;$('editGoal').value=db.profile.goal;
+$('days').innerHTML=days.map(d=>`<button class="day ${d===selectedDay?'sel':''}" onclick="selectedDay='${d}';render()">${d}</button>`).join('');
+renderPerformance();
+updateTimer();
+}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+render();
+setInterval(updateTimer,1000);
+</script><script>
+if ('serviceWorker' in navigator && location.protocol === 'https:') {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
+}
+</script>
+</body></html>
