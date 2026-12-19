@@ -20,7 +20,7 @@ h1{font-size:29px;letter-spacing:-.7px;margin:6px 0 5px}h2{font-size:21px;margin
 input,select,textarea{width:100%;background:#090b0e;border:1px solid #3a404a;border-radius:12px;color:white;padding:13px;margin:6px 0 12px;font:inherit;outline:none}label{font-size:12px;color:#aeb4bf}
 nav{position:fixed;z-index:5;bottom:0;left:50%;transform:translateX(-50%);width:min(520px,100%);display:flex;justify-content:space-around;background:rgba(8,10,13,.96);border-top:1px solid #282d35;padding:9px 5px calc(9px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}
 nav button{background:none;border:0;color:#7f8794;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:4px 3px;min-width:0}nav button b{font-size:19px;font-weight:400}nav button.active{color:#fff}
-.page{display:none}.page.active{display:block}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:13px 0}.dots i{height:6px;border-radius:5px;background:#343a44}.dots i.on{background:#e4e6eb}
+.page{display:none}.page.active{display:block}.study-link{display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;transition:border-color .15s}.study-link:active{border-color:#9299a5}.study-link p{margin:6px 0 0}.study-link>b{font-size:22px;color:#aeb4bf}.dots{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;margin:13px 0}.dots i{height:6px;border-radius:5px;background:#343a44}.dots i.on{background:#e4e6eb}
 .item{display:flex;align-items:center;gap:11px;padding:12px 0;border-bottom:1px solid #242932}.item:last-child{border:0}.circle{width:31px;height:31px;border:1px solid #535a65;border-radius:50%;display:grid;place-items:center;font-size:12px;color:#d9dce2;flex-shrink:0}.itemmain{flex:1}.itemmain strong{display:block;font-size:14px}.itemmain small{color:var(--muted);font-size:11px}.grade{font-size:19px;font-weight:700}
 .empty{text-align:center;color:var(--muted);padding:30px 8px;font-size:13px}.hidden{display:none!important}.dayrow{display:flex;gap:7px;overflow:auto;margin:15px 0}.day{border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:#aab0ba;background:#090b0e;font-size:11px;white-space:nowrap}.day.sel{background:#e5e7eb;color:#090a0c}
 small.note{color:#858d99;font-size:10px}
@@ -54,13 +54,13 @@ small.note{color:#858d99;font-size:10px}
 </div>
 <h1 id="hello">Привет!</h1><p class="sub" id="classline">Твой учебный день под контролем</p>
 <div class="card"><div class="row"><div><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="average">—</div></div><div style="text-align:right"><div class="muted">ТВОЯ ЦЕЛЬ</div><div style="font-size:21px" id="goalview">—</div></div></div><div class="dots" id="progress"></div><small class="note" id="progressText">Добавь оценки, чтобы увидеть статистику</small></div>
-<div class="row"><h2 style="margin:8px 0">Ближайшие дела</h2><button class="btn ghost small" onclick="showPage('tasks')">Все задания</button></div>
+<div class="row"><h2 style="margin:8px 0">Ближайшие дела</h2><button class="btn ghost small" onclick="showPage('lessons')">Все задания</button></div>
 <div class="card" id="homeTasks"></div>
 <div class="row"><h2 style="margin:15px 0 5px">Расписание</h2><button class="btn ghost small" onclick="showPage('lessons')">Открыть</button></div>
 <div class="card" id="homeLessons"></div>
 </div>
-<div class="page" id="tasks"><h1>Домашка</h1><p class="sub">Задания и дедлайны</p><button class="btn" onclick="addTask()">＋ Добавить задание</button><div id="taskList" class="card"></div></div>
-<div class="page" id="lessons"><h1>Уроки</h1><p class="sub">Твоё расписание на неделю</p><div class="dayrow" id="days"></div><button class="btn" onclick="addLesson()">＋ Добавить урок</button><div id="lessonList" class="card"></div></div>
+<div class="page" id="lessons"><h1>Расписание</h1><p class="sub">Уроки и домашние задания в одном месте</p><div class="card"><strong>Уроки</strong><div class="dayrow" id="days"></div><button class="btn" onclick="addLesson()">＋ Добавить урок</button><div id="lessonList" style="margin-top:8px"></div></div><div class="card"><strong>Домашние задания</strong><p class="muted">Что нужно сделать и к какому сроку</p><button class="btn" onclick="addTask()">＋ Добавить задание</button><div id="taskList" style="margin-top:8px"></div></div></div>
+<div class="page" id="study"><h1>Учёба</h1><p class="sub">Всё об оценках и результатах в одном разделе</p><div class="card study-link" onclick="showPage('grades')"><div><strong>Оценки</strong><p class="muted">Все оценки по предметам и датам</p></div><b>→</b></div><div class="card study-link" onclick="showPage('performance')"><div><strong>Успеваемость и итоги</strong><p class="muted">Средний балл, периоды, прогнозы и годовые оценки</p></div><b>→</b></div></div>
 <div class="page" id="grades"><h1>Оценки</h1><p class="sub">Следи за успеваемостью</p><div class="card"><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="avg2">—</div></div><button class="btn" onclick="addGrade()">＋ Добавить оценку</button><div id="gradeList" class="card"></div></div>
 <div class="page" id="performance"><h1>Успеваемость</h1><p class="sub">Статистика и итоговые оценки</p>
 <div class="card"><label>Как устроен учебный год?</label><select id="periodType" onchange="changePeriodType(this.value)"><option value="quarters">4 четверти</option><option value="trimesters">3 триместра</option><option value="semesters">2 полугодия</option></select>
@@ -69,6 +69,7 @@ small.note{color:#858d99;font-size:10px}
 <p class="muted" id="periodGradeCounts">Пятёрок: 0 · Четвёрок: 0 · Троек: 0 · Двоек: 0</p></div>
 <div class="card"><strong>Средний балл по предметам</strong><div id="subjectStats" class="muted" style="margin-top:8px">Пока нет оценок за этот период.</div></div>
 <div class="card"><strong>Итоговые оценки</strong><p class="muted">Прогноз рассчитывается по среднему баллу. Официальную оценку выставляет учитель.</p><button class="btn small" onclick="setFinalGrade()">＋ Указать итоговую оценку</button><div id="finalList" style="margin-top:8px"></div></div>
+<div class="card"><strong>Годовые оценки</strong><p class="muted">Расчёт учитывает результаты каждого завершённого периода. Официальную годовую оценку можно указать вручную.</p><button class="btn small" onclick="setAnnualGrade()">＋ Указать годовую оценку</button><div id="annualList" style="margin-top:8px"></div></div>
 <div class="card"><strong>Старые оценки</strong><p class="muted">Оценки, добавленные до обновления, ещё не привязаны к периоду.</p><button class="btn ghost small" onclick="assignOldGrades()">Привязать старые оценки к выбранному периоду</button></div>
 </div>
 <div class="page" id="settings"><h1>Профиль</h1><p class="sub">Твоё личное пространство</p><div class="card"><strong>Импорт из «Моей школы»</strong><p class="sub" style="margin:8px 0 12px">Скопируй текст расписания или оценки в приложении «Госуслуги Моя школа» и вставь сюда. Данные добавятся к существующим, старые записи не удаляются.</p><label>Вставь скопированный текст</label><textarea id="importText" rows="7" placeholder="Например:&#10;Оценка за 18 декабря&#10;&#10;Физика&#10;4&#10;Ответ на уроке"></textarea><button class="btn" onclick="importSchoolText()">Импортировать</button><p class="muted" id="importStatus" aria-live="polite"></p><small class="note">Поддерживается текст расписания и отдельной оценки. Домашние задания пока добавляй вручную — нужен пример текста из приложения.</small></div>
@@ -76,15 +77,13 @@ small.note{color:#858d99;font-size:10px}
 </section></main>
 <nav id="nav" class="hidden">
 <button class="active" data-page="home" onclick="showPage('home')"><b>⌂</b>Главная</button>
-<button data-page="tasks" onclick="showPage('tasks')"><b>☷</b>Домашка</button>
-<button data-page="lessons" onclick="showPage('lessons')"><b>▦</b>Уроки</button>
-<button data-page="grades" onclick="showPage('grades')"><b>☆</b>Оценки</button>
-<button data-page="performance" onclick="showPage('performance')"><b>▤</b>Успеваемость</button>
+<button data-page="lessons" onclick="showPage('lessons')"><b>▦</b>Расписание</button>
+<button data-page="study" onclick="showPage('study')"><b>▤</b>Учёба</button>
 <button data-page="settings" onclick="showPage('settings')"><b>⚙</b>Профиль</button>
 </nav>
 <script>
 const $=id=>document.getElementById(id);let db=JSON.parse(localStorage.diaryData||'{"profile":null,"tasks":[],"lessons":[],"grades":[]}');
-db.settings=db.settings||{periodType:'quarters'};db.finals=db.finals||{};
+db.settings=db.settings||{periodType:'quarters'};db.finals=db.finals||{};db.annualFinals=db.annualFinals||{};
 let selectedPeriod=currentPeriod();
 const days=['Пн','Вт','Ср','Чт','Пт','Сб','Вс'];let selectedDay=days[(new Date().getDay()+6)%7];
 function persist(){localStorage.diaryData=JSON.stringify(db);render()}
@@ -116,7 +115,7 @@ function updateTimer(){
  count.textContent=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
 }
 function finishSetup(){let name=$('name').value.trim();if(!name){alert('Введи имя');return}db.profile={name,klass:$('klass').value||'',goal:$('goal').value||'4.5'};persist()}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===p));render()}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');const tab=['grades','performance'].includes(p)?'study':p;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===tab));render()}
 function addTask(){let subject=prompt('Предмет:');if(!subject)return;let title=prompt('Что задали?');if(!title)return;let due=prompt('Срок (например, завтра):','');db.tasks.push({subject,title,due,done:false});persist()}
 function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
 function delTask(i){if(confirm('Удалить задание?')){db.tasks.splice(i,1);persist()}}
@@ -175,6 +174,29 @@ function changePeriodType(v){db.settings.periodType=v;selectedPeriod=currentPeri
 function changePeriod(v){selectedPeriod=v;render()}
 function setFinalGrade(){let subject=prompt('Предмет для итоговой оценки:');if(!subject)return;let val=Number(prompt('Официальная итоговая оценка (2–5):','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.finals[subject.trim().toLowerCase()+'|'+selectedPeriod]={subject:subject.trim(),val,period:selectedPeriod};persist()}
 function assignOldGrades(){let old=db.grades.filter(g=>!g.period);if(!old.length){alert('Все оценки уже привязаны к периодам.');return}if(confirm('Привязать '+old.length+' старых оценок к периоду «'+selectedPeriod+'»?')){old.forEach(g=>g.period=selectedPeriod);persist()}}
+function setAnnualGrade(){let subject=prompt('Предмет для годовой оценки:');if(!subject)return;subject=subject.trim();if(!subject)return;let val=Number(prompt('Официальная годовая оценка (2–5):','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.annualFinals[subject.toLowerCase()]={subject,val};persist()}
+function deleteAnnualGrade(key){if(confirm('Удалить официальную годовую оценку?')){delete db.annualFinals[key];persist()}}
+function forecastGrade(value){return value>=4.5?5:value>=3.5?4:value>=2.5?3:2}
+function renderAnnualGrades(){
+ const box=$('annualList');if(!box)return;
+ const names=periodNames();
+ const periodResults={};
+ const subjects=new Set([...db.grades.map(g=>String(g.subject||'').trim()).filter(Boolean),...Object.values(db.finals).map(f=>String(f.subject||'').trim()).filter(Boolean),...Object.values(db.annualFinals).map(f=>String(f.subject||'').trim()).filter(Boolean)]);
+ const rows=[...subjects].sort((a,b)=>a.localeCompare(b,'ru')).map(subject=>{
+   const key=subject.toLowerCase(),parts=[];
+   names.forEach(name=>{
+     const official=Object.values(db.finals).find(f=>String(f.subject||'').toLowerCase()===key&&f.period===name);
+     const marks=db.grades.filter(g=>String(g.subject||'').toLowerCase()===key&&g.period===name);
+     if(official)parts.push({name,value:Number(official.val),source:'итог'});
+     else if(marks.length)parts.push({name,value:marks.reduce((sum,g)=>sum+Number(g.val),0)/marks.length,source:'средний балл'});
+   });
+   const official=db.annualFinals[key];
+   if(!parts.length&&!official)return null;
+   const avg=parts.length?parts.reduce((sum,x)=>sum+x.value,0)/parts.length:null;
+   return {subject,key,parts,avg,official};
+ }).filter(Boolean);
+ box.innerHTML=rows.length?rows.map(r=>'<div class="subject-line"><span>'+esc(r.subject)+'<small class="muted" style="display:block">'+r.parts.map(x=>esc(x.name)+': '+(x.source==='итог'?x.value:x.value.toFixed(2))).join(' · ')+'</small><small class="muted" style="display:block">'+(r.official?'Официальная годовая оценка':'Предварительный расчёт по '+r.parts.length+' период(ам)')+'</small></span><strong>'+(r.official?r.official.val:forecastGrade(r.avg))+'</strong>'+(r.official?'<button class="btn ghost small" onclick="deleteAnnualGrade(decodeURIComponent(\''+encodeURIComponent(r.key)+'\'))">×</button>':'')+'</div>').join(''):'Годовых оценок пока нет. Добавь оценки за периоды, чтобы увидеть предварительный расчёт.';
+}
 function renderPerformance(){
  const type=$('periodType'),sel=$('periodSelect');if(!type||!sel)return;
  type.value=db.settings.periodType;const names=periodNames();if(!names.includes(selectedPeriod))selectedPeriod=currentPeriod();
@@ -186,7 +208,8 @@ function renderPerformance(){
  $('subjectStats').innerHTML=subjects.length?subjects.map(sub=>{const a=list.filter(g=>g.subject===sub),mean=(a.reduce((x,g)=>x+Number(g.val),0)/a.length).toFixed(2);return '<div class="subject-line"><span>'+esc(sub)+'</span><strong>'+mean+'</strong></div>'}).join(''):'Пока нет оценок за этот период.';
  const finals=Object.values(db.finals).filter(f=>f.period===selectedPeriod);
  const allSubs=[...new Set([...subjects,...finals.map(f=>f.subject)])];
- $('finalList').innerHTML=allSubs.length?allSubs.map(sub=>{const f=finals.find(x=>x.subject.toLowerCase()===sub.toLowerCase()),a=list.filter(g=>g.subject.toLowerCase()===sub.toLowerCase()),mean=a.length?(a.reduce((x,g)=>x+Number(g.val),0)/a.length):null,forecast=mean===null?'нет оценок':(mean>=4.5?'5':mean>=3.5?'4':mean>=2.5?'3':'2');return '<div class="subject-line"><span>'+esc(sub)+'<small class="muted" style="display:block">'+(f?'Официальная оценка':'Предварительно: '+forecast)+'</small></span><strong>'+(f?f.val:forecast)+'</strong></div>'}).join(''):'Итоговых оценок пока нет.';
+ $('finalList').innerHTML=allSubs.length?allSubs.map(sub=>{const f=finals.find(x=>x.subject.toLowerCase()===sub.toLowerCase()),a=list.filter(g=>g.subject.toLowerCase()===sub.toLowerCase()),mean=a.length?(a.reduce((x,g)=>x+Number(g.val),0)/a.length):null,forecast=mean===null?'нет оценок':String(forecastGrade(mean));return '<div class="subject-line"><span>'+esc(sub)+'<small class="muted" style="display:block">'+(f?'Официальная оценка':'Предварительно: '+forecast)+'</small></span><strong>'+(f?f.val:forecast)+'</strong></div>'}).join(''):'Итоговых оценок пока нет.';
+ renderAnnualGrades();
 }
 function average(){return db.grades.length?(db.grades.reduce((a,g)=>a+g.val,0)/db.grades.length).toFixed(2):'—'}
 function render(){if(!db.profile){$('setup').classList.remove('hidden');$('main').classList.add('hidden');$('nav').classList.add('hidden');return}
