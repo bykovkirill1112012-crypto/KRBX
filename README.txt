@@ -1,4 +1,4 @@
-УГОЛОВНОЕ ДЕЛО — публикация сайта
+KRBX — публикация сайта
 
 1. Создай пустой репозиторий GitHub с именем ugolovnoe-delo.
 2. Загрузи ВСЕ файлы из этой папки в корень репозитория: index.html, manifest.webmanifest, service-worker.js, icon-192.png, icon-512.png.
