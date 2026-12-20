@@ -621,4 +621,399 @@ if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
 }
 </script>
+ 
+<style id="personal-3-style">
+:root {
+  --personal-accent: #a78bfa;
+  --personal-card-alpha: .82;
+  --personal-radius: 19px;
+  --personal-font: system-ui, sans-serif;
+  --personal-clock-font: system-ui, sans-serif;
+  --personal-timer-font: "Courier New", monospace;
+  --personal-speed: .32s;
+}
+body {
+  font-family: var(--personal-font);
+  background-color: #050608;
+  background-image: var(--personal-wallpaper, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+.card {
+  border-radius: var(--personal-radius);
+  background-color: rgba(13,15,19,var(--personal-card-alpha));
+  transition: background var(--personal-speed), border-radius var(--personal-speed);
+}
+.home-clock { font-family: var(--personal-clock-font); }
+.timer-count { font-family: var(--personal-timer-font); }
+.btn:not(.ghost) {
+  background: var(--personal-accent);
+}
+.btn.ghost, .day.sel {
+  border-color: var(--personal-accent);
+}
+nav button.active { color: var(--personal-accent); }
+.page.active { animation-duration: var(--personal-speed); }
+#personalOverlay {
+  position: fixed; inset: 0; z-index: 100;
+  display: none; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.7); backdrop-filter: blur(8px);
+}
+#personalOverlay.open { display: flex; }
+#personalPanel {
+  width: min(520px,100%); max-height: 90dvh; overflow-y: auto;
+  padding: 22px 18px calc(25px + env(safe-area-inset-bottom));
+  background: #111019; color: white;
+  border: 1px solid rgba(167,139,250,.3);
+  border-radius: 25px 25px 0 0;
+  animation: personalUp .25s ease;
+}
+@keyframes personalUp {
+  from { transform: translateY(35px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+.personal-control { margin: 15px 0; }
+.personal-control label { display: block; margin-bottom: 7px; }
+.personal-control input, .personal-control select {
+  width: 100%; margin: 0; accent-color: var(--personal-accent);
+}
+.personal-control input[type=color] { height: 48px; padding: 4px; }
+.personal-value { color: #bda5ef; float: right; }
+.personal-preview {
+  padding: 17px; margin: 15px 0;
+  border: 1px solid var(--personal-accent);
+  border-radius: var(--personal-radius);
+  background: rgba(130,100,190,.12);
+}
+.personal-actions { display: flex; gap: 9px; margin-top: 15px; }
+.personal-actions button { flex: 1; }
+body.personal-no-motion *, body.personal-no-motion *::before,
+body.personal-no-motion *::after {
+  animation: none !important;
+  transition: none !important;
+}
+</style>
+
+<script id="personal-3-script">
+(() => {
+  const KEY = 'diaryAppearance';
+  const defaults = {
+    accent: '#a78bfa',
+    cardAlpha: 82,
+    radius: 19,
+    font: 'system',
+    clockFont: 'system',
+    timerFont: 'mono',
+    speed: 32,
+    wallpaper: '',
+    dim: 35,
+    blur: 0,
+    motion: true
+  };
+
+  let appearance = { ...defaults };
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEY) || '{}');
+    appearance = { ...defaults, ...saved };
+  } catch(e) {}
+
+  const fonts = {
+    system: 'system-ui, sans-serif',
+    Arial: 'Arial, sans-serif',
+    Georgia: 'Georgia, serif',
+    Verdana: 'Verdana, sans-serif',
+    Tahoma: 'Tahoma, sans-serif',
+    Trebuchet: '"Trebuchet MS", sans-serif',
+    Times: '"Times New Roman", serif',
+    Courier: '"Courier New", monospace',
+    monospace: 'monospace',
+    serif: 'serif',
+    sans: 'sans-serif',
+    fantasy: 'fantasy',
+    cursive: 'cursive',
+    Garamond: 'Garamond, serif',
+    Palatino: '"Palatino Linotype", serif',
+    Impact: 'Impact, sans-serif',
+    Consolas: 'Consolas, monospace',
+    Monaco: 'Monaco, monospace',
+    "Lucida": '"Lucida Sans", sans-serif',
+    "Lucida Console": '"Lucida Console", monospace',
+    "Segoe": '"Segoe UI", sans-serif',
+    Roboto: 'Roboto, sans-serif',
+    Ubuntu: 'Ubuntu, sans-serif',
+    "Open Sans": '"Open Sans", sans-serif',
+    Lato: 'Lato, sans-serif',
+    Montserrat: 'Montserrat, sans-serif',
+    Poppins: 'Poppins, sans-serif',
+    Nunito: 'Nunito, sans-serif',
+    "PT Sans": '"PT Sans", sans-serif',
+    "PT Serif": '"PT Serif", serif',
+    "Comic Sans": '"Comic Sans MS", cursive',
+    "Franklin Gothic": '"Franklin Gothic Medium", sans-serif'
+  };
+
+  const fontOptions = Object.keys(fonts).map(k =>
+    `<option value="${k}">${k}</option>`
+  ).join('');
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(appearance));
+    } catch(e) {
+      alert('Не удалось сохранить настройки. Возможно, фон слишком большой.');
+    }
+  }
+
+  function apply() {
+    const root = document.documentElement;
+    root.style.setProperty('--personal-accent', appearance.accent);
+    root.style.setProperty('--personal-card-alpha', appearance.cardAlpha / 100);
+    root.style.setProperty('--personal-radius', appearance.radius + 'px');
+    root.style.setProperty('--personal-font', fonts[appearance.font] || fonts.system);
+    root.style.setProperty('--personal-clock-font', fonts[appearance.clockFont] || fonts.system);
+    root.style.setProperty('--personal-timer-font', fonts[appearance.timerFont] || fonts.mono);
+    root.style.setProperty('--personal-speed', appearance.speed / 100 + 's');
+
+    if (appearance.wallpaper) {
+      root.style.setProperty('--personal-wallpaper',
+        `linear-gradient(rgba(0,0,0,${appearance.dim / 100}),rgba(0,0,0,${appearance.dim / 100})),url("${appearance.wallpaper}")`);
+      document.body.style.backdropFilter = `blur(${appearance.blur}px)`;
+    } else {
+      root.style.removeProperty('--personal-wallpaper');
+      document.body.style.backdropFilter = '';
+    }
+
+    document.body.classList.toggle('personal-no-motion', !appearance.motion);
+    save();
+  }
+
+  function openPanel() {
+    document.getElementById('personalOverlay').classList.add('open');
+    fillControls();
+  }
+
+  function closePanel() {
+    document.getElementById('personalOverlay').classList.remove('open');
+  }
+
+  function fillControls() {
+    const ids = ['accent','cardAlpha','radius','font','clockFont',
+      'timerFont','speed','dim','blur','motion'];
+
+    ids.forEach(id => {
+      const el = document.getElementById('p-' + id);
+      if (el) {
+        el.type === 'checkbox'
+          ? el.checked = appearance[id]
+          : el.value = appearance[id];
+      }
+    });
+
+    updateLabels();
+  }
+
+  function updateLabels() {
+    ['cardAlpha','radius','speed','dim','blur'].forEach(id => {
+      const out = document.getElementById('p-' + id + '-value');
+      if (out) out.textContent = appearance[id] +
+        (id === 'radius' || id === 'blur' ? ' px' :
+         id === 'speed' ? ' ×10 мс' : '%');
+    });
+  }
+
+  function change(id, value) {
+    appearance[id] = value;
+    apply();
+    updateLabels();
+  }
+
+  function makeControl(id, title, type, extra = '') {
+    return `<div class="personal-control">
+      <label for="p-${id}">${title}
+      <span class="personal-value" id="p-${id}-value"></span></label>
+      <input id="p-${id}" type="${type}" ${extra}>
+    </div>`;
+  }
+
+  function buildPanel() {
+    const profile = document.getElementById('settings');
+    if (!profile) return;
+
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `
+      <strong>Персонализация 3.0</strong>
+      <p class="muted">Настрой внешний вид дневника под себя.</p>
+      <button class="btn" id="openPersonal" style="width:100%">
+        ✦ Настроить оформление
+      </button>`;
+    profile.insertBefore(card, profile.firstChild);
+
+    const overlay = document.createElement('div');
+    overlay.id = 'personalOverlay';
+    overlay.innerHTML = `
+      <section id="personalPanel">
+        <div class="row">
+          <h2>Моё оформление</h2>
+          <button class="btn ghost small" id="closePersonal">Закрыть</button>
+        </div>
+
+        <div class="personal-preview">
+          <div class="muted">ПРЕДПРОСМОТР</div>
+          <div style="font-size:30px;font-weight:800;margin:8px 0">12:45</div>
+          <div>Твой дневник — твои правила ✦</div>
+        </div>
+
+        <h3>Цвет и карточки</h3>
+        ${makeControl('accent','Основной цвет','color')}
+        ${makeControl('cardAlpha','Прозрачность карточек','range','min="20" max="100"')}
+        ${makeControl('radius','Скругление карточек','range','min="0" max="36"')}
+
+        <h3>Шрифты</h3>
+        <div class="personal-control">
+          <label>Шрифт всего приложения</label>
+          <select id="p-font">${fontOptions}</select>
+        </div>
+        <div class="personal-control">
+          <label>Шрифт главных часов</label>
+          <select id="p-clockFont">${fontOptions}</select>
+        </div>
+        <div class="personal-control">
+          <label>Шрифт таймера</label>
+          <select id="p-timerFont">${fontOptions}</select>
+        </div>
+
+        <h3>Обои</h3>
+        <div class="personal-control">
+          <label>Изображение из галереи</label>
+          <input id="p-wallpaperFile" type="file" accept="image/*">
+        </div>
+        <button class="btn ghost small" id="removeWallpaper">Убрать обои</button>
+        ${makeControl('dim','Затемнение','range','min="0" max="90"')}
+        ${makeControl('blur','Размытие','range','min="0" max="12"')}
+
+        <h3>Анимации</h3>
+        ${makeControl('speed','Скорость переходов','range','min="5" max="80"')}
+        <div class="personal-control">
+          <label><input id="p-motion" type="checkbox" style="width:auto"> Включить анимации</label>
+        </div>
+
+        <div class="personal-actions">
+          <button class="btn ghost" id="resetPersonal">Сбросить</button>
+          <button class="btn" id="donePersonal">Готово</button>
+        </div>
+        <p class="muted">Настройки оформления сохраняются отдельно от оценок и расписания.</p>
+      </section>`;
+    document.body.appendChild(overlay);
+
+    document.getElementById('openPersonal').onclick = openPanel;
+    document.getElementById('closePersonal').onclick = closePanel;
+    document.getElementById('donePersonal').onclick = closePanel;
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) closePanel();
+    });
+
+    ['accent','cardAlpha','radius','font','clockFont','timerFont',
+      'speed','dim','blur'].forEach(id => {
+      document.getElementById('p-' + id).addEventListener('input', e => {
+        change(id, e.target.type === 'range' ? Number(e.target.value) : e.target.value);
+      });
+    });
+
+    document.getElementById('p-motion').onchange = e =>
+      change('motion', e.target.checked);
+
+    document.getElementById('removeWallpaper').onclick = () => {
+      appearance.wallpaper = '';
+      apply();
+    };
+
+    document.getElementById('resetPersonal').onclick = () => {
+      if (!confirm('Сбросить только настройки оформления?')) return;
+      appearance = { ...defaults };
+      apply();
+      fillControls();
+    };
+
+    document.getElementById('p-wallpaperFile').onchange = e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        alert('Выбери изображение.');
+        return;
+      }
+      if (file.size > 8 * 1024 * 1024) {
+        alert('Изображение слишком большое. Выбери файл до 8 МБ.');
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const scale = Math.min(1, 1200 / Math.max(img.width,img.height));
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+          appearance.wallpaper = canvas.toDataURL('image/jpeg',.72);
+          apply();
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    fillControls();
+  }
+
+  // Свайпы только между основными вкладками.
+  function setupSwipes() {
+    const main = document.getElementById('main');
+    if (!main) return;
+
+    let startX = 0, startY = 0;
+    const ignored = 'input,textarea,select,button,a,[contenteditable="true"]';
+
+    main.addEventListener('touchstart', e => {
+      if (e.touches.length !== 1 || e.target.closest(ignored)) return;
+      startX = e.touches[0].clientX;
+      startY = e.touches[0].clientY;
+    }, { passive: true });
+
+    main.addEventListener('touchend', e => {
+      if (!startX || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - startX;
+      const dy = e.changedTouches[0].clientY - startY;
+      startX = 0;
+      if (Math.abs(dx) < 65 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+
+      const active = document.querySelector('.page.active');
+      const tabs = [...document.querySelectorAll('#nav button[data-page]')];
+      if (!active || !tabs.length) return;
+
+      const current = tabs.findIndex(b => b.dataset.page === active.id);
+      if (current < 0) return;
+
+      const next = current + (dx < 0 ? 1 : -1);
+      if (next >= 0 && next < tabs.length) {
+        showPage(tabs[next].dataset.page);
+      }
+    }, { passive: true });
+  }
+
+  function init() {
+    buildPanel();
+    apply();
+    setupSwipes();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
+</script>
+
 </body></html>
