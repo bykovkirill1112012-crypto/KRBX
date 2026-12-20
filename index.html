@@ -1015,5 +1015,168 @@ body.personal-no-motion *::after {
   }
 })();
 </script>
+<style>
+/* ===== KRBX — STUDY UI 3.2 ===== */
 
+#study > h1 {
+  letter-spacing: -1px;
+  margin-bottom: 7px;
+}
+
+#study > .sub {
+  margin-bottom: 24px;
+}
+
+/* Карточки разделов */
+#study .study-link {
+  position: relative;
+  min-height: 104px;
+  padding: 18px 48px 18px 76px;
+  margin: 14px 0;
+  border-radius: 23px;
+  overflow: hidden;
+
+  background:
+    linear-gradient(
+      135deg,
+      rgba(64, 43, 95, .72),
+      rgba(20, 16, 31, .88)
+    );
+
+  border: 1px solid rgba(184, 151, 255, .24);
+
+  box-shadow:
+    0 8px 25px rgba(0,0,0,.2),
+    inset 0 1px rgba(255,255,255,.07);
+
+  transition:
+    transform .25s ease,
+    border-color .25s ease,
+    box-shadow .25s ease;
+}
+
+/* Световое пятно */
+#study .study-link::after {
+  content: "";
+  position: absolute;
+  width: 130px;
+  height: 130px;
+  right: -65px;
+  top: -65px;
+  border-radius: 50%;
+  background: rgba(165, 120, 255, .09);
+  pointer-events: none;
+}
+
+/* Иконки */
+#study .study-link::before {
+  position: absolute;
+  left: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+
+  width: 45px;
+  height: 45px;
+  border-radius: 15px;
+
+  display: grid;
+  place-items: center;
+
+  font-size: 24px;
+  color: #d7c3ff;
+
+  background: linear-gradient(
+    145deg,
+    rgba(167,139,250,.28),
+    rgba(105,75,165,.13)
+  );
+
+  border: 1px solid rgba(190,160,255,.25);
+  box-shadow: 0 0 20px rgba(139,92,246,.12);
+}
+
+/* Оценки */
+#study .study-link:nth-child(3)::before {
+  content: "▤";
+}
+
+/* Успеваемость */
+#study .study-link:nth-child(4)::before {
+  content: "◒";
+}
+
+/* Статистика */
+#study .study-link:nth-child(5)::before {
+  content: "▥";
+}
+
+/* Заголовки */
+#study .study-link strong {
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: .1px;
+}
+
+/* Описания */
+#study .study-link p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #aaa0bb;
+  margin-top: 6px;
+}
+
+/* Стрелки */
+#study .study-link > b {
+  position: absolute;
+  right: 17px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: #c7aaff;
+  font-size: 25px;
+  font-weight: 400;
+  transition: transform .25s ease;
+}
+
+/* Нажатие */
+#study .study-link:active {
+  transform: scale(.975);
+  border-color: rgba(190,155,255,.65);
+  box-shadow: 0 0 23px rgba(139,92,246,.17);
+}
+
+#study .study-link:active > b {
+  transform: translate(3px,-50%);
+}
+
+/* Появление карточек */
+@keyframes studyCardIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+#study.active .study-link {
+  animation: studyCardIn .4s ease both;
+}
+
+#study.active .study-link:nth-child(4) {
+  animation-delay: .06s;
+}
+
+#study.active .study-link:nth-child(5) {
+  animation-delay: .12s;
+}
+
+@media(prefers-reduced-motion:reduce) {
+  #study .study-link {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+</style>
 </body></html>
