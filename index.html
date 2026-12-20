@@ -32,6 +32,27 @@ small.note{color:#858d99;font-size:10px}
 
 .performance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.statbox{background:#090b0e;border:1px solid #292e36;border-radius:13px;padding:12px}.statbox .big{font-size:25px}.subject-line{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #242932}.subject-line:last-child{border:0}
 .analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.analytics-box{background:#090b0e;border:1px solid #292e36;border-radius:15px;padding:13px;min-width:0}.analytics-box .value{font-size:25px;font-weight:700;margin-top:5px}.analytics-box .hint{font-size:11px;color:var(--muted);margin-top:4px}.chart-wrap{width:100%;overflow:hidden;margin-top:10px}.chart-wrap svg{display:block;width:100%;height:auto}.chart-grid{stroke:#292e36;stroke-width:1}.chart-line{fill:none;stroke:#9b7aff;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.chart-dot{fill:#b69aff;stroke:#0d0f13;stroke-width:2}.chart-label{fill:#aeb4bf;font-size:10px}.bar-row{display:grid;grid-template-columns:75px 1fr 30px;align-items:center;gap:8px;margin:12px 0;font-size:11px}.bar-track{height:8px;background:#252a33;border-radius:10px;overflow:hidden}.bar-fill{height:100%;background:#9270ed;border-radius:10px}
+
+/* Главный экран 2.0 */
+.home-status{display:inline-flex;align-items:center;gap:8px;margin:2px auto 16px;padding:9px 16px;border:1px solid rgba(220,230,220,.25);border-radius:999px;background:rgba(255,255,255,.055);backdrop-filter:blur(16px);font-size:12px;color:#e5e9e5}
+.home-hero{text-align:center;padding:15px 8px 8px}
+.home-greeting{font-size:12px;letter-spacing:1.6px;text-transform:uppercase;color:#aab5ad}
+.home-clock{font-size:clamp(54px,15vw,78px);font-weight:800;letter-spacing:-3px;line-height:1.05;margin:8px 0 3px;color:transparent;background:radial-gradient(circle,#dff5e8 1.15px,transparent 1.55px) 0 0/5px 5px;-webkit-background-clip:text;background-clip:text;font-variant-numeric:tabular-nums;filter:drop-shadow(0 0 12px rgba(170,225,190,.12))}
+.home-date{font-size:11px;letter-spacing:2px;color:#89968d;text-transform:uppercase}
+.timer-card{background:rgba(20,27,23,.66);border:1px solid rgba(205,230,210,.23);box-shadow:inset 0 1px rgba(255,255,255,.06),0 12px 35px rgba(0,0,0,.18);border-radius:25px;backdrop-filter:blur(20px)}
+.timer-count{font-size:clamp(34px,10vw,49px);letter-spacing:1px;color:#e2f1e7;text-shadow:0 0 22px rgba(177,225,190,.12)}
+.subject-orbit{position:relative;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:10px;padding:18px 4px 12px;min-height:145px}
+.subject-bubble{width:82px;height:82px;border-radius:50%;border:1px solid rgba(220,240,225,.2);background:rgba(210,235,218,.12);backdrop-filter:blur(16px);color:#eff7f0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;box-shadow:inset 0 1px rgba(255,255,255,.12),0 8px 25px rgba(0,0,0,.16);animation:bubbleIn .55s both;cursor:pointer;padding:7px}
+.subject-bubble:nth-child(2n){transform:translateY(7px);background:rgba(210,235,218,.085)}
+.subject-bubble:nth-child(3n){transform:translateY(-5px);width:68px;height:68px}
+.subject-bubble .bubble-icon{font-size:19px;line-height:1}
+.subject-bubble .bubble-name{font-size:11px;font-weight:650;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.subject-bubble .bubble-meta{font-size:9px;color:#b1beb4}
+.subject-empty{width:100%;text-align:center;color:#8e9a91;font-size:12px;padding:22px 10px}
+.home-section-title{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:#9da99f;margin:18px 4px 5px}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(12px) scale(.9)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){.subject-bubble{animation:none}}
+
 </style></head>
 <body><main class="app">
 <header><div class="brand">УГОЛОВНОЕ ДЕЛО</div><div class="avatar" id="avatar">A</div></header>
@@ -46,14 +67,20 @@ small.note{color:#858d99;font-size:10px}
 </section>
 <section id="main" class="hidden">
 <div class="page active" id="home">
-<div class="pill" id="today">• Сегодня •</div>
+<div style="text-align:center"><div class="home-status" id="today">• Сегодня •</div></div>
+<div class="home-hero">
+  <div class="home-greeting" id="hello">Привет!</div>
+  <div class="home-clock" id="homeClock">00:00</div>
+  <div class="home-date" id="classline">Твой учебный день под контролем</div>
+</div>
 <div class="card timer-card">
   <div class="timer-label" id="timerLabel">УЧЕБНЫЙ ТАЙМЕР</div>
   <div class="timer-title" id="timerTitle">Загрузка...</div>
   <div class="timer-count" id="timerCount">00:00:00</div>
   <div class="timer-hint" id="timerHint">До следующего события</div>
 </div>
-<h1 id="hello">Привет!</h1><p class="sub" id="classline">Твой учебный день под контролем</p>
+<div class="home-section-title">Твои уроки</div>
+<div class="subject-orbit" id="homeSubjects"></div>
 <div class="card"><div class="row"><div><div class="muted">СРЕДНИЙ БАЛЛ</div><div class="big" id="average">—</div></div><div style="text-align:right"><div class="muted">ТВОЯ ЦЕЛЬ</div><div style="font-size:21px" id="goalview">—</div></div></div><div class="dots" id="progress"></div><small class="note" id="progressText">Добавь оценки, чтобы увидеть статистику</small></div>
 <div class="row"><h2 style="margin:8px 0">Ближайшие дела</h2><button class="btn ghost small" onclick="showPage('lessons')">Все задания</button></div>
 <div class="card" id="homeTasks"></div>
@@ -126,7 +153,9 @@ function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.r
 function addTask(){let subject=prompt('Предмет:');if(!subject)return;let title=prompt('Что задали?');if(!title)return;let due=prompt('Срок (например, завтра):','');db.tasks.push({subject,title,due,done:false});persist()}
 function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
 function delTask(i){if(confirm('Удалить задание?')){db.tasks.splice(i,1);persist()}}
-function addLesson(){let subject=prompt('Предмет:');if(!subject)return;let time=prompt('Время урока:','08:30')||'';let room=prompt('Кабинет:','')||'';db.lessons.push({day:selectedDay,subject,time,room});persist()}
+function addLesson(){let subject=prompt('Предмет:');if(!subject)return;let time=prompt('Время урока:','08:30')||'';let room=prompt('Кабинет:','')||'';let icon=prompt('Иконка урока (эмодзи, например 📐):',lessonIcon(subject))||lessonIcon(subject);db.lessons.push({day:selectedDay,subject,time,room,icon});persist()}
+function lessonIcon(subject){const s=String(subject||'').toLowerCase();if(/матем|алгеб|геометр/.test(s))return '📐';if(/русск|литера/.test(s))return '📚';if(/англ|немец|франц|язык/.test(s))return '🌐';if(/истор/.test(s))return '🏛️';if(/биолог/.test(s))return '🌿';if(/хими/.test(s))return '⚗️';if(/физик/.test(s))return '⚛️';if(/географ/.test(s))return '🌍';if(/информат/.test(s))return '💻';if(/музык/.test(s))return '🎵';if(/физкульт/.test(s))return '⚽';if(/изо|рисован/.test(s))return '🎨';return '✦'}
+function editLessonIcon(i){const lesson=db.lessons[i];if(!lesson)return;const icon=prompt('Новая иконка урока:',lesson.icon||lessonIcon(lesson.subject));if(icon!==null){lesson.icon=icon.trim()||lessonIcon(lesson.subject);persist()}}
 function delLesson(i){if(confirm('Удалить урок?')){db.lessons.splice(i,1);persist()}}
 function addGrade(){let subject=prompt('Предмет:');if(!subject)return;let val=Number(prompt('Оценка от 2 до 5:','5'));if(!Number.isInteger(val)||val<2||val>5){alert('Оценка должна быть от 2 до 5');return}db.grades.push({subject,val,date:new Date().toLocaleDateString('ru-RU'),period:selectedPeriod});persist()}
 function delGrade(i){if(confirm('Удалить оценку?')){db.grades.splice(i,1);persist()}}
@@ -252,15 +281,25 @@ function renderStatistics(){
  $('chartNote').textContent='Показаны только периоды, по которым есть данные. Значения рассчитаны по оценкам; если оценок нет, используется указанная итоговая оценка.';
  $('periodBars').innerHTML=names.map((n,i)=>{const v=values[i];return '<div class="bar-row"><span>'+esc(n)+'</span><div class="bar-track"><div class="bar-fill" style="width:'+(v===null?0:Math.max(0,Math.min(100,v/5*100)))+'%"></div></div><strong>'+(v===null?'—':v.toFixed(2))+'</strong></div>'}).join('');
 }
+
+function renderHomeSubjects(){
+ const box=$('homeSubjects');if(!box)return;
+ const unique=[];const seen=new Set();
+ db.lessons.forEach(l=>{const key=String(l.subject||'').trim().toLowerCase();if(key&&!seen.has(key)){seen.add(key);unique.push(l)}});
+ if(!unique.length){box.innerHTML='<div class="subject-empty">Добавь уроки в расписание — здесь появятся твои предметы и их иконки ✦</div>';return}
+ box.innerHTML=unique.slice(0,8).map((l,i)=>'<button class="subject-bubble" style="animation-delay:'+(i*.055)+'s" onclick="showPage(&quot;lessons&quot;)" title="'+esc(l.subject)+'"><span class="bubble-icon">'+esc(l.icon||lessonIcon(l.subject))+'</span><span class="bubble-name">'+esc(l.subject)+'</span><span class="bubble-meta">'+esc(l.day||'урок')+'</span></button>').join('');
+}
+
 function average(){return db.grades.length?(db.grades.reduce((a,g)=>a+g.val,0)/db.grades.length).toFixed(2):'—'}
 function render(){if(!db.profile){$('setup').classList.remove('hidden');$('main').classList.add('hidden');$('nav').classList.add('hidden');return}
 $('setup').classList.add('hidden');$('main').classList.remove('hidden');$('nav').classList.remove('hidden');
-$('hello').textContent='Привет, '+db.profile.name+'!';$('classline').textContent=(db.profile.klass?db.profile.klass+' • ':'')+'Твой учебный день под контролем';$('avatar').textContent=db.profile.name[0].toUpperCase();$('today').textContent='• '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' •';
+$('hello').textContent='ДОБРО ПОЖАЛОВАТЬ, '+db.profile.name.toUpperCase();$('homeClock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});$('classline').textContent=(db.profile.klass?db.profile.klass+' • ':'')+'Твой учебный день под контролем';$('avatar').textContent=db.profile.name[0].toUpperCase();$('today').textContent='• '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+' •';
 $('average').textContent=average();$('avg2').textContent=average();$('goalview').textContent=db.profile.goal||'—';$('progress').innerHTML=Array.from({length:12},(_,i)=>'<i class="'+(db.grades.length&&i<Math.min(12,Math.round(Number(average())/5*12))?'on':'')+'"></i>').join('');$('progressText').textContent=db.grades.length?'Оценок добавлено: '+db.grades.length:'Добавь оценки, чтобы увидеть статистику';
+renderHomeSubjects();
 let pending=db.tasks.filter(t=>!t.done);$('homeTasks').innerHTML=pending.length?pending.slice(0,3).map(t=>`<div class="item"><div class="circle">✓</div><div class="itemmain"><strong>${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div></div>`).join(''):'<div class="empty">На сегодня всё спокойно ✦</div>';
 let todayL=db.lessons.filter(l=>l.day===selectedDay);$('homeLessons').innerHTML=todayL.length?todayL.slice(0,3).map(l=>`<div class="item"><div class="circle">${esc(l.time||'•')}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div></div>`).join(''):'<div class="empty">Уроки на этот день ещё не добавлены</div>';
 $('taskList').innerHTML=db.tasks.length?db.tasks.map((t,i)=>`<div class="item"><input type="checkbox" style="width:19px;margin:0" ${t.done?'checked':''} onchange="toggleTask(${i})"><div class="itemmain"><strong style="${t.done?'text-decoration:line-through;color:#777':''}">${esc(t.title)}</strong><small>${esc(t.subject)} · ${esc(t.due||'без срока')}</small></div><button class="btn ghost small" onclick="delTask(${i})">×</button></div>`).join(''):'<div class="empty">Заданий пока нет</div>';
-$('lessonList').innerHTML=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.day===selectedDay).sort((a,b)=>a.time.localeCompare(b.time)).map(l=>`<div class="item"><div class="circle">${esc(l.time)}</div><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.room?'Кабинет '+l.room:'')}</small></div><button class="btn ghost small" onclick="delLesson(${l._index})">×</button></div>`).join('')||'<div class="empty">На этот день уроков нет</div>';
+$('lessonList').innerHTML=db.lessons.map((l,i)=>({...l,_index:i})).filter(l=>l.day===selectedDay).sort((a,b)=>a.time.localeCompare(b.time)).map(l=>`<div class="item"><button class="circle" onclick="editLessonIcon(${l._index})" title="Изменить иконку">${esc(l.icon||lessonIcon(l.subject))}</button><div class="itemmain"><strong>${esc(l.subject)}</strong><small>${esc(l.time)}${l.room?' · Кабинет '+esc(l.room):''}</small></div><button class="btn ghost small" onclick="delLesson(${l._index})">×</button></div>`).join('')||'<div class="empty">На этот день уроков нет</div>';
 $('gradeList').innerHTML=db.grades.length?db.grades.map((g,i)=>`<div class="item"><div class="itemmain"><strong>${esc(g.subject)}</strong><small>${esc(g.date)}${g.comment?' · '+esc(g.comment):''}</small></div><div class="grade">${g.val}</div><button class="btn ghost small" onclick="delGrade(${i})">×</button></div>`).join(''):'<div class="empty">Оценок пока нет</div>';
 $('editName').value=db.profile.name;$('editClass').value=db.profile.klass;$('editGoal').value=db.profile.goal;
 $('days').innerHTML=days.map(d=>`<button class="day ${d===selectedDay?'sel':''}" onclick="selectedDay='${d}';render()">${d}</button>`).join('');
@@ -270,7 +309,7 @@ updateTimer();
 }
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 render();
-setInterval(updateTimer,1000);
+setInterval(()=>{updateTimer();if($('homeClock'))$('homeClock').textContent=new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});},1000);
 </script><script>
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
   window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(() => {}));
