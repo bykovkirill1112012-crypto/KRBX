@@ -455,8 +455,21 @@ function updateTimer(){
  count.textContent=[h,m,s].map(v=>String(v).padStart(2,'0')).join(':');
 }
 function finishSetup(){let name=$('name').value.trim();if(!name){alert('Введи имя');return}db.profile={name,klass:$('klass').value||'',goal:$('goal').value||'4.5'};persist()}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$(p).classList.add('active');const tab=['grades','performance','statistics'].includes(p)?'study':p;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===tab));render()}
-function addTask(){let subject=prompt('Предмет:');if(!subject)return;let title=prompt('Что задали?');if(!title)return;let due=prompt('Срок (например, завтра):','');db.tasks.push({subject,title,due,done:false});persist()}
+function showPage(p) {
+  document.querySelectorAll('.page').forEach(x => {
+    x.classList.remove('active');
+  });
+
+  $(p).classList.add('active');
+
+  const tab = ['grades', 'performance', 'statistics'].includes(p)
+    ? 'study'
+    : p;
+
+  document.querySelectorAll('nav button').forEach(x => {
+    x.classList.toggle('active', x.dataset.page === tab);
+  });
+}function addTask(){let subject=prompt('Предмет:');if(!subject)return;let title=prompt('Что задали?');if(!title)return;let due=prompt('Срок (например, завтра):','');db.tasks.push({subject,title,due,done:false});persist()}
 function toggleTask(i){db.tasks[i].done=!db.tasks[i].done;persist()}
 function delTask(i){if(confirm('Удалить задание?')){db.tasks.splice(i,1);persist()}}
 function addLesson(){let subject=prompt('Предмет:');if(!subject)return;let time=prompt('Время урока:','08:30')||'';let room=prompt('Кабинет:','')||'';let icon=prompt('Иконка урока (эмодзи, например 📐):',lessonIcon(subject))||lessonIcon(subject);db.lessons.push({day:selectedDay,subject,time,room,icon});persist()}
